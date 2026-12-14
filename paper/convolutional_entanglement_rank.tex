@@ -337,7 +337,7 @@ satisfies $\det(R_{\mathrm{WB}}(D))=\frac{D^2}{D^2+D+1}\neq 0$ and $R_{\mathrm{W
 Apply Lemma~\ref{lem:rank2-constructive} with $a=D+D^{-1}$, $b=D^{-1}$, $\overline{b}=D$, and $u=D(D+1+D^{-1})=D^2+D+1$ (which satisfies $u\overline{u}=(D+1+D^{-1})^2=\det(\Omega_{\mathrm{WB}})$): then $x=(\overline{b}+u)/a=(D^2+1)/(D+D^{-1})=D$, giving $v=(D,1)$, $v\Omega_{\mathrm{WB}}v^\dagger=0$, and $v\Omega_{\mathrm{WB}}e_1^\dagger=D^2+D+1$. Setting $w=\frac{1}{D^{-2}+D^{-1}+1}\big(\frac{D}{D^2+D+1}(D,1)+(1,0)\big)$ yields the second row of~\eqref{eq:wb-sec7-R}. Direct polynomial verification (also formally certified in Lean~4) confirms $R_{\mathrm{WB}}(D)\Omega_{\mathrm{WB}}(D)R_{\mathrm{WB}}^\top(D^{-1})=J$.
 \end{proof}
 
-\section{Universal Finite Expansion and Refutation of the Period Conjecture}\label{sec:expansion}
+\section{Finite Expansion Existence and Refutation of the Period Conjecture}\label{sec:expansion}
 
 We now combine Theorem~\ref{thm:polyphase}(c) and Theorem~\ref{thm:landherr} to classify \emph{all} valid expansion factors $l\ge 1$ for an arbitrary quantum convolutional code.
 
@@ -394,7 +394,7 @@ Factor $\det(\Omega_0(D))$ over $\F_2[D]$ into powers of $D$, $D+1$, conjugate p
 Summing valuations modulo~$2$ gives $v_Q(\det((\Omega_0)_l))\equiv |\{P\in\mathcal{S}(\Omega_0):\Phi_l(P)=Q\}|\pmod 2$ for every self-reciprocal irreducible $Q\notin\{D,D+1\}$, proving the theorem.
 \end{proof}
 
-\begin{corollary}[Universal Finite-Expansion Existence]\label{cor:universal-convergence}
+\begin{corollary}[Existence of a Finite Expansion Factor]\label{cor:universal-convergence}
 Every entanglement-assisted quantum convolutional code admits a finite expansion factor $l\ge 1$ reducing $\Omega_l(D)$ over $\F_2(D)$ to standard symplectic form $\Omega_{\mathrm{std}}(c_l, lr-2c_l)$ with optimal entanglement rate $c_l/l = \frac{1}{2}\rank_{\F_2(D)}(\Omega(D))$ per original frame. Specifically, the minimal expansion factor satisfies
 \begin{equation}\label{eq:lmin-bound}
 l_{\min} \;\le\; l_{\mathrm{lcm}} := \lcm\!\Big(\{2\text{ if }\rho\text{ is odd}\} \cup \{\ord(P) : P\in\mathcal{S}(\Omega_0)\}\Big),
