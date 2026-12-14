@@ -1,30 +1,32 @@
 # Hermitian Norm Obstructions and Optimal Entanglement Rates for Quantum Convolutional Codes
 
-This repository accompanies the preprint **"Hermitian Norm Obstructions and Optimal Entanglement Rates for Quantum Convolutional Codes"** by Nathan Orlando Gowda (Universitas Padjadjaran).
+Preprint and verification repository by Nathan Orlando Gowda (Universitas Padjadjaran), addressing the open entanglement-rate and expansion questions for entanglement-assisted quantum convolutional codes in Wilde and Brun (*Phys. Rev. A* **77**, 064302, 2008; *Quantum Inf. Process.* **9**, 509–540, 2010).
 
-## Summary of Results
+## Verification Status Table
 
-We resolve the open entanglement-rate and polynomial-reduction conjectures posed by Mark M. Wilde and Todd A. Brun for general (non-CSS) and quaternary entanglement-assisted quantum convolutional codes (*Phys. Rev. A* **77**, 064302, 2008; *Quantum Inf. Process.* **9**, 509, 2010):
+| Result in Paper | Status | Notes on Coverage |
+|---|---|---|
+| **Theorem 2.1** (Polyphase rank & determinant invariance of $M_l$) | PROVEN BY HAND; CHECKED BY COMPUTER | Proved analytically for all $l \ge 1$; tested numerically for $l = 1,\dots,6$ on 4 benchmark codes in Python. Not formalized in Lean. |
+| **Theorem 2.2** (Quaternary rank-doubling identity over $\mathbb{F}_4(D)$) | PROVEN BY HAND; CHECKED IN LEAN 4 | Core $2\times 2$ congruence over $\mathbb{F}_4$ verified in `lean/ConvolutionalEntanglement.lean`; general $2r\times 2r$ tensor lifting proved analytically. |
+| **Theorem 3.1** (Asymptotic open & tail-biting Toeplitz symplectic rank) | PROVEN BY HAND; CHECKED BY COMPUTER | Proved via Smith normal form over $\mathbb{F}_2[D,D^{-1}]$; checked up to $L=96$ in Python. Not formalized in Lean. |
+| **Lemma 4.1 & Lemma 4.2** (Norm criterion in $K/F$; constructive rank-2 reduction) | PROVEN BY HAND; CHECKED IN LEAN 4 (obstruction) | Norm valuation parity obstruction formalized in Lean; full UFD sufficiency and explicit $2\times 2$ formula proved analytically. |
+| **Theorem 4.3** (Standard-form reducibility criterion over $\mathbb{F}_2(D)$) | PROVEN BY HAND | Uses characteristic-2 Hasse–Minkowski theorem over global function fields (Sah 1960) for rank $\rho \ge 4$ (existence, not polynomial-time construction); constructive for $\rho = 2$. Not formalized in Lean. |
+| **Corollary 4.4** (Counterexamples to unexpanded $l=1$ Conjectures 1 & 2, incl. quaternary $H=[1,1+\omega D]$) | PROVEN BY HAND; CHECKED BY COMPUTER; CHECKED IN LEAN 4 | Obstruction at $l=1,2$ and explicit $6\times 6$ reduction at $l=3$ checked in Python; valuation parity obstruction formalized in Lean. |
+| **Proposition 4.5** ($l=1$ reduction of Wilde & Brun 2010 Sec. 7 example) | PROVEN BY HAND; CHECKED BY COMPUTER; CHECKED IN LEAN 4 | Cleared-denominator polynomial identity $R_{\mathrm{WB}}(D)\Omega_{\mathrm{WB}}(D)R_{\mathrm{WB}}^\top(D^{-1})=J$ verified in both SymPy and Lean 4. |
+| **Lemma 5.1(c)** (2-adic order invariance for odd self-reciprocal periods) | PROVEN BY HAND; CHECKED BY COMPUTER; CHECKED IN LEAN 4 | General theorem proved in Lean 4 (`two_adic_order_invariance`); also checked across all 57 self-reciprocal periods $m \le 255$ in Python. |
+| **Theorem 5.2 & Corollary 5.3** (Exact fiber-parity criterion for valid $l$; finite $l_{\min} \le l_{\mathrm{lcm}}$) | PROVEN BY HAND; CHECKED BY COMPUTER | Follows analytically from Theorems 2.1, 4.3, and Lemma 5.1. Not formalized in Lean. |
+| **Theorem 5.4** (Counterexamples to the single-generator period conjecture: $8\to 2$, $14\to 2$, $66\to 6$) | PROVEN BY HAND; CHECKED BY COMPUTER; CHECKED IN LEAN 4 (period 14) | All three families checked in SymPy; explicit $l=2$ reduction of the period-14 code formalized in Lean 4. |
+| **Proposition 5.5** (Characteristic-2 Schur-complement diagonal recurrence in greedy PSGSOP) | PROVEN BY HAND; CHECKED IN LEAN 4 | Formalized in Lean 4 (`char2_schur_diagonal_recurrence`). |
 
-1. **Optimal Entanglement Rate Formulas (Conjectures 1 & 2, *PRA* 2008):**
-   - For any binary quantum convolutional check matrix $H(D) = [H_Z(D) \mid H_X(D)]$ with shifted symplectic product matrix $\Omega(D) = H_Z(D)H_X^\top(D^{-1}) + H_X(D)H_Z^\top(D^{-1})$, the $l$-expanded matrix satisfies $\operatorname{rank}_{\mathbb{F}_2(D)}(\Omega_l(D)) = l \cdot \operatorname{rank}_{\mathbb{F}_2(D)}(\Omega(D))$ and $\det(\Omega_{0,l}(D)) = N_{\mathbb{F}_2(D^{1/l})/\mathbb{F}_2(D)}(\det(\Omega_0(D^{1/l})))$ for every $l \ge 1$.
-   - For finite $L$-frame open-boundary and tail-biting truncations $\Omega^{(L)}$, the optimal block-code ebit count $c(L) = \frac{1}{2}\operatorname{rank}_{\mathbb{F}_2}(\Omega^{(L)})$ obeys $|\operatorname{rank}_{\mathbb{F}_2}(\Omega^{(L)}) - L \operatorname{rank}_{\mathbb{F}_2(D)}(\Omega(D))| \le 2 r m$, establishing $\lim_{L\to\infty} c(L)/L = \frac{1}{2}\operatorname{rank}_{\mathbb{F}_2(D)}(\Omega(D))$ unconditionally.
-   - For codes imported from a classical quaternary convolutional check matrix $H(D)$ over $\mathbb{F}_4[D]$, an exact $\mathbb{F}_4(D)$-congruence yields $\operatorname{rank}_{\mathbb{F}_2(D)}(\Omega_Q(D)) = 2\operatorname{rank}_{\mathbb{F}_4(D)}(H(D)H^\dagger(D^{-1}))$, so the conjectured entanglement rate is always an integer.
+### What Remains Open
+1. **Constructive algorithm for $\rho \ge 4$:** Theorem 4.3 proves existence of a rational reduction $R(D)\in\mathrm{GL}_r(\mathbb{F}_2(D))$ via the characteristic-2 Hasse–Minkowski theorem for $\rho \ge 4$; designing a general polynomial-time algorithm to compute isotropic vectors of $3$-dimensional $\sigma$-Hermitian forms over $\mathbb{F}_2(D)$ remains open.
+2. **Finite-depth encoding:** Determining when the minimal expansion factor $l_{\min}$ admits a purely polynomial (finite-depth, non-IIR) encoding circuit remains open.
 
-2. **Exact Hasse–Landherr Norm-Class Obstruction over $\mathbb{F}_2(D)$:**
-   - Under the involution $\sigma(f(D)) = f(D^{-1})$ with fixed field $F = \mathbb{F}_2(D+D^{-1})$, a $\sigma$-Hermitian matrix $\Omega(D)$ of rank $\rho$ with nondegenerate core $\Omega_0(D)$ is congruent over $\mathbb{F}_2(D)$ to $\bigoplus_{i=1}^c J \oplus 0_{r-2c}$ **if and only if** $\rho = 2c$ is even and every self-reciprocal irreducible polynomial $P(D) \in \mathbb{F}_2[D] \setminus \{D, D+1\}$ divides $\det(\Omega_0(D))$ to even multiplicity.
-   - This proves that **unexpanded ($l = 1$) standard-form reduction fails** both for binary codes (via rank parity, e.g. $[1 \mid D]$, and via norm obstructions at even rank) and even for quaternary codes where $c \in \mathbb{Z}$ (e.g. $H(D) = [1, 1+\omega D]$, which is obstructed at $l = 1, 2$ and first reduces at $l_{\min} = 3$).
-   - Conversely, Wilde and Brun's (*QIP* 2010, Sec. 7) main example has $\det(\Omega(D)) = D^{-2}(D^2+D+1)^2 \in N_{K/F}(K^\times)$ and reduces to $J$ at **$l = 1$ with zero expansion**, refuting the claim that two-fold expansion is necessary.
+## Files
 
-3. **Universal Finite-Expansion Existence & Refutation of the Period Conjecture (*QIP* 2010):**
-   - Via a 2-adic order invariance lemma ($\operatorname{ord}_m(2)/\operatorname{ord}_d(2)$ is always odd for every divisor $d > 1$ of an odd self-reciprocal period $m$), $\Omega_l(D)$ reduces to standard form if and only if $l\rho$ is even and every fiber $\{P \in \mathcal{S}(\Omega_0) : \Phi_l(P) = Q\}$ ($Q \neq D+1$) has even cardinality.
-   - Consequently, every code admits a finite expansion factor $l \le l_{\mathrm{lcm}} = \operatorname{lcm}(\{2 \text{ if } \rho \text{ odd}\} \cup \{\operatorname{ord}(P) : P \in \mathcal{S}(\Omega_0)\})$ achieving the optimal rate $\frac{1}{2}\operatorname{rank}_{\mathbb{F}_2(D)}(\Omega(D))$, while the single-generator period conjecture fails by powers of $D+1$ ($8 \to 2$), non-self-reciprocal conjugate pairs ($14 \to 2$), and fiber collisions ($66 \to 6$).
-
-## Repository Structure
-
-- [`paper/convolutional_entanglement_rank.tex`](paper/convolutional_entanglement_rank.tex) and [`paper/convolutional_entanglement_rank.pdf`](paper/convolutional_entanglement_rank.pdf): Complete manuscript with self-contained proofs.
-- [`lean/ConvolutionalEntanglement.lean`](lean/ConvolutionalEntanglement.lean): Lean 4.36.0 core verification (no external packages) of the $l=1$ Wilde–Brun Sec. 7 reduction, the $l=2$ period-14 reduction, the $\mathbb{F}_4$ congruence identity, the 2-adic order invariance theorem, the norm valuation obstruction, and the characteristic-2 Schur-complement diagonal recurrence.
-- [`code/verify_convolutional_entanglement.py`](code/verify_convolutional_entanglement.py): Independent Python/SymPy verification across all six test suites.
+- [`paper/convolutional_entanglement_rank.tex`](paper/convolutional_entanglement_rank.tex) and [`paper/convolutional_entanglement_rank.pdf`](paper/convolutional_entanglement_rank.pdf): Manuscript.
+- [`lean/ConvolutionalEntanglement.lean`](lean/ConvolutionalEntanglement.lean): Lean 4.36.0 core verification (no external packages). Covers the cleared-denominator polynomial checks for Proposition 4.5 and Theorem 5.4(b), the $\mathbb{F}_4$ $2\times 2$ congruence in Theorem 2.2, Lemma 5.1(c), the abstract norm valuation parity obstruction, and Proposition 5.5. Does **not** cover the Hasse–Minkowski theorem, Smith normal form, or polyphase isomorphism.
+- [`code/verify_convolutional_entanglement.py`](code/verify_convolutional_entanglement.py): Python/SymPy verification script across six test suites.
 
 ## Reproducing the Checks
 
@@ -32,3 +34,7 @@ We resolve the open entanglement-rate and polynomial-reduction conjectures posed
 python code/verify_convolutional_entanglement.py
 lean lean/ConvolutionalEntanglement.lean
 ```
+
+## Disclosure
+
+AI tools were used to assist with the computations, verification code, and drafting. The author takes full responsibility for the content.
