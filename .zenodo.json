@@ -1,6 +1,6 @@
 {
-  "title": "Hermitian Norm Obstructions and Optimal Entanglement Rates for Quantum Convolutional Codes",
-  "description": "Partial results on the entanglement-rate and expansion questions of Wilde and Brun for entanglement-assisted quantum convolutional codes (Phys. Rev. A 77, 064302, 2008; Quantum Inf. Process. 9, 509-540, 2010). The paper gives counterexamples to the unexpanded (l = 1) forms of their Conjectures 1 and 2 and to the single-generator period conjecture (periods 8, 14 and 66), a criterion for reducibility to standard form over F_2(D) (an existence result via the characteristic-2 Hasse-Minkowski theorem for rank at least 4, constructive only for rank 2), and a criterion for the valid expansion factors l. Open: a constructive algorithm for rank at least 4, and when the minimal expansion admits a finite-depth encoding circuit. This is a preprint and has not been peer reviewed. The Lean 4 files check only the parts listed in the README; the remaining arguments are proved in the paper and tested by computer. AI tools were used to assist with the computations, verification code, and drafting. The author takes full responsibility for the content.",
+  "title": "Minimal rational frame expansion for entanglement-assisted quantum convolutional codes and the Wilde-Brun ebit formulas",
+  "description": "Version 1.2 (audited and revised; submitted-version manuscript). On the ebit formulas of Wilde and Brun for entanglement-assisted quantum convolutional codes (Phys. Rev. A 77, 064302, 2008; Quantum Inf. Process. 9, 509-540, 2010): an exact criterion for reaching standard form under rational row operations, the minimal frame expansion (a norm obstruction for Hermitian forms over F_2(D)), confirmation and completion of the formulas in the stabilizer framework with an ebit lower bound, the behaviour of finite truncations, and the observation that the code period is not the minimal expansion factor in general (periods 8, 14, 66). Every computed number in the paper is recomputed by paper/source/code/paper_numbers.py, which writes the numbers.tex the manuscript reads; the Lean 4 file checks the statements listed in the paper. This is a preprint and has not been peer reviewed. Use of generative AI: Gemini Neon (Google; product name shown in its interface, no version number available) was used on 13-14 December 2026 for the original research, the first proofs, a first Lean 4 formalization, first verification code and a first draft. Claude Opus 5.5 (Anthropic) was used on 17-18 December 2026 to audit every proof, correct errors, write the verification programs, search the literature and rewrite the manuscript; Claude Sonnet 5.5 (Anthropic) acted as an additional reviewer. The author directed the work, checked and reviewed the correctness of the results, and takes full responsibility for the content. AI tools are not authors.",
   "upload_type": "publication",
   "publication_type": "preprint",
   "creators": [
@@ -11,7 +11,7 @@
     }
   ],
   "license": "MIT",
-  "version": "v1.1",
+  "version": "v1.2",
   "keywords": [
     "quantum error correction",
     "entanglement-assisted quantum convolutional codes",

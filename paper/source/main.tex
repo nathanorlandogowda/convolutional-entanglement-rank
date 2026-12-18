@@ -1,0 +1,678 @@
+% J. Phys. A: Math. Theor. (IOP) first-submission version. iopart.cls is not available to Tectonic here, so this
+% uses IOP's free-format option: single column, 12pt, numbered references in IOP style. The IEEEtran version is
+% kept as main_ieee.tex (backup venue).
+\documentclass[12pt]{article}
+
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\input{numbers}
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{observation}{Observation}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\std}{\mathrm{std}}
+
+\begin{document}
+
+\title{Minimal rational frame expansion for entanglement-assisted quantum convolutional codes and the Wilde--Brun ebit formulas}
+
+\author{Nathan Orlando Gowda\\[4pt]
+\small Digital Business Study Program, Faculty of Economics and Business,\\
+\small Universitas Padjadjaran, Sumedang, Indonesia\\
+\small E-mail: \texttt{nathan25002@mail.unpad.ac.id}\quad ORCID: 0009-0008-6953-8905}
+
+\date{}
+
+\maketitle
+
+\begin{abstract}
+Entanglement-assisted quantum convolutional codes protect qubit streams using ebits, Bell pairs shared by sender and receiver. Wilde and Brun conjectured that the optimal number of ebits per frame is half the rank of the code's shifted symplectic product matrix (symplectic products of the generators with all their frame shifts), and analogously for quaternary codes. They called this clear once $l$ frames are grouped into one (frame expansion), leaving open the unexpanded case and how large $l$ must be. Reading the optimal number as the ebit count of the standard form reached by rational row operations, a count we prove no entanglement-assisted extension of the generators beats in the stabilizer framework, we show both formulas hold after a finite expansion and, asymptotically, for finite truncations. Viewing the matrix as a Hermitian form over a function field, we give an exact criterion for the standard form without expansion and characterize all admissible expansion factors; the minimal one follows from one determinant. It can be far below the period that Wilde and Brun observed, without proof, to be the correct factor: $\LminThree$, $\LminFour$ and $\LminColl$ against periods $\PerThree$, $\PerFour$ and $\PerColl$. Their polynomial symplectic Gram--Schmidt procedure, as we implement it with a fixed pivot rule, stops at the period for only one of these codes.
+\end{abstract}
+
+\noindent\textbf{Keywords:} entanglement-assisted quantum error correction, quantum convolutional codes, ebits, shifted symplectic product, frame expansion, function-field Hermitian forms
+
+\section{Introduction}\label{sec:intro}
+
+Entanglement-assisted stabilizer coding, introduced by Brun, Devetak, and Hsieh~\cite{BrunDevetakHsieh2006,HsiehDevetakBrun2007}, removes the self-orthogonality (dual-containing) constraint of quantum stabilizer codes by letting sender and receiver share Bell pairs (ebits) before transmission. For a binary block check matrix $H=[H_Z\mid H_X]\in\F_2^{r\times 2n}$ whose rows need not commute, the minimal number of ebits is
+\begin{equation}\label{eq:block-formula}
+c=\tfrac12\rank_{\F_2}\big(H_XH_Z^\top+H_ZH_X^\top\big).
+\end{equation}
+The symplectic Gram matrix $H_XH_Z^\top+H_ZH_X^\top$ is alternating, so symplectic Gram--Schmidt orthogonalization brings it by row operations to the standard form
+\begin{equation}\label{eq:std-form}
+\Omega_\std(c,n_a):=\bigoplus_{i=1}^{c}J\oplus 0_{n_a},\qquad J:=\begin{pmatrix}0&1\\1&0\end{pmatrix},
+\end{equation}
+in which each block $J$ is a pair of generators that one ebit makes commute, and each of the $n_a$ zeros is an ancilla. Wilde and Brun~\cite[Th.~1]{WildeBrun2008} show that this construction~\cite{BrunDevetakHsieh2006} uses $c$ ebits; they credit the matching lower bound to a problem-set solution of Gottesman posted online as a course solution set (their Ref.~[9]), whose idea they state in one sentence. Lemma~\ref{lem:converse} gives a short proof.
+
+Quantum convolutional codes~\cite{OllivierTillich2003,ForneyGrasslGuha2007} encode a stream of qubits frame by frame; their generators are rows of a polynomial check matrix $H(D)=[H_Z(D)\mid H_X(D)]\in\F_2[D]^{r\times 2n}$ in the frame delay $D$. The role of the symplectic Gram matrix is played by the \emph{shifted symplectic product matrix}
+\begin{equation}\label{eq:omega-def}
+\Omega(D):=H_Z(D)H_X^\top(D^{-1})+H_X(D)H_Z^\top(D^{-1}),
+\end{equation}
+an $r\times r$ matrix over $\F_2[D,D^{-1}]$, whose $(i,j)$ entry records the symplectic products of generator $i$ with all frame shifts of generator $j$. A row operation $H\mapsto R(D)H$ acts by $\Omega\mapsto R(D)\Omega(D)R^\top(D^{-1})$.
+
+\emph{The algebraic problem.} Stripped of coding language, the questions below are about Hermitian forms over a function field. The matrix $\Omega(D)$ is a Hermitian form over $K=\F_2(D)$ for the involution $D\mapsto D^{-1}$, whose fixed field is $F=\F_2(t)$, $t=D+D^{-1}$; row operations act by congruence, the ebit count is half the rank, and ``no expansion needed'' means that the form is congruent to an orthogonal sum of hyperbolic planes $J$ and a zero part. Over $\F_2$ this always holds, because symplectic Gram matrices are alternating. Over $K$ it can fail: the diagonal entries $p(D)+p(D^{-1})$ need not vanish, the rank can be odd, and the determinant of the nondegenerate part has a class in $F^\times/N(K^\times)$ that congruence preserves. We show that rank parity and this norm class are the only obstructions, read the class off the multiplicities of the self-reciprocal irreducible factors other than $D+1$ of one determinant, and show that frame expansion, which re-reads $\Omega$ as a form over $E=K(D^{1/l})$ by $D\mapsto D^{1/l}$ and restricts it back to $K$ (Theorem~\ref{thm:polyphase}), acts on the class through the norm $N_{E/K}$. These are characteristic-$2$ instances of the classical theory of Hermitian forms (Section~\ref{sec:related}), not new results in that theory.
+
+\emph{Why it matters beyond coding.} These results give a fully explicit case in which a norm obstruction has a direct physical cost, the entanglement consumed per frame, and in which enlarging the unit cell (grouping frames) always removes it after finitely many steps (Corollary~\ref{cor:finite}). The same matrix is also the commutation matrix of any translation-invariant set of Pauli operators on a one-dimensional qubit chain, with $D$ the lattice translation, in the polynomial formalism of Haah~\cite{Haah2013}. So the criterion decides, for such a set, whether rational row operations bring its commutation matrix to standard form. Rational operations are not local on the lattice, so this is an algebraic statement only; we do not pursue that application.
+
+\emph{Physical motivation.} Entanglement-assisted quantum convolutional codes serve streaming quantum communication: the sender encodes an unbounded stream frame by frame and the receiver decodes online, consuming ebits distributed in advance, so the number of ebits per frame sets the entanglement cost. When their construction gets stuck, Wilde and Brun group $l$ consecutive frames into one (the \emph{$l$-expansion}); encoder and decoder must then buffer $l$ times as many qubits per frame, which Wilde and Brun name as one negative implication of expansion, one they expect to matter less as quantum memories improve~\cite[Sec.~8]{WildeBrun2010QIP}. A code designer who wants the optimal ebit rate therefore wants the smallest frame that reaches it, and to know in advance whether a code needs expansion at all. The other side of the trade-off, codes that need no expansion but consume more ebits per frame, is treated by Wilde and Brun~\cite{WildeBrun2009,WildeBrun2008Unified},~\cite[Ch.~7]{WildeThesis2008}; we consider only codes at the optimal ebit rate. Table~\ref{tab:example} shows the stakes for $g=[1\mid D+D^3]$, with $\Omega=(D+D^{-1})^3$: the period that Wilde and Brun observed to be the correct expansion factor is $\PerThree$, but $l=\LminThree$ already reaches the standard form at the same ebit rate. We prove nothing about latency itself; the frame size is what our results compute.
+
+\begin{table}[h]
+\centering
+\caption{The single generator $g=[1\mid D+D^3]$ (one qubit and one generator per frame) after $l$-expansion at the least admissible factor $l_{\min}$ and at the period $\per$ of Observation~\ref{conj:period}. Both expanded codes reach the standard form, with the same number of ebits per original frame; the frame that encoder and decoder buffer is $\ExQubitsMin$ qubits instead of $\ExQubitsPer$. Both factors are admissible by Theorem~\ref{thm:expansion}, the ebit counts follow from Theorem~\ref{thm:polyphase}(d), and $l_{\min}$ and $\per$ are proved in Theorem~\ref{thm:period}(a); the programs of Section~\ref{sec:verification} recompute all values.}\label{tab:example}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Factor $l$ & Qubits per $l$-frame & Ebits per $l$-frame & Ebits per original frame\\
+\midrule
+$l_{\min}=\LminThree$ & $\ExQubitsMin$ & $\ExEbitsMin$ & $\ExRate$\\
+$\per=\PerThree$ & $\ExQubitsPer$ & $\ExEbitsPer$ & $\ExRate$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Which row operations.} Unless said otherwise, ``congruent'', ``reducible'' and ``minimal expansion'' refer to \emph{rational} row operations $R\in\GL_r(\F_2(D))$, which Wilde and Brun allow explicitly and realize by infinite-depth (infinite-impulse-response, IIR) circuits~\cite[Secs.~2 and~7]{WildeBrun2010QIP}; the Laurent-polynomial (finite-impulse-response, FIR) operations, realized by finite-depth circuits, are compared with them in Section~\ref{sec:rowops}.
+
+For general (non-CSS) codes Wilde and Brun stated~\cite{WildeBrun2008}:
+
+\begin{conjecture}[{Wilde and Brun~\cite[Conjecture~1]{WildeBrun2008}}]\label{conj:wb1}
+``The optimal number $c$ of ebits necessary per frame for an entanglement-assisted quantum convolutional code is $c=\rank\big(H_X(D)H_Z^T(D^{-1})+H_Z(D)H_X^T(D^{-1})\big)/2$ where $H(D)=[H_Z(D)\mid H_X(D)]$ represents the parity check matrix for a set of quantum convolutional generators that do not necessarily form a commuting set.''
+\end{conjecture}
+
+\begin{conjecture}[{Wilde and Brun~\cite[Conjecture~2]{WildeBrun2008}}]\label{conj:wb2}
+``The optimal number $c$ of ebits required per frame for an entanglement-assisted quantum convolutional code imported from a classical quaternary convolutional code with parity check matrix $H(D)$ is $c=\rank\big(H(D)H^\dagger(D^{-1})\big)$.''
+\end{conjecture}
+
+The ranks are over $\F_2(D)$ and $\F_4(D)$, respectively. In the general-structure paper~\cite{WildeBrun2010QIP} the authors found that $\Omega(D)$ cannot always be brought to standard form, and they introduced the $l$-expansion together with a polynomial symplectic Gram--Schmidt orthogonalization procedure (PSGSOP) that expands further whenever it gets stuck. They wrote~\cite[Sec.~5.2.2]{WildeBrun2010QIP}: ``We conjecture that this procedure converges for all codes,'' and, in their concluding section~\cite[Sec.~8]{WildeBrun2010QIP}, about a single generator that does not commute with its own shifts:
+
+\begin{observation}[{Period remark~\cite[Sec.~8]{WildeBrun2010QIP}}]\label{conj:period}
+``We have found for many examples that the correct expansion factor for the generator is equal to the period of the inverse polynomial of the generator's shifted symplectic product.''
+\end{observation}
+
+This is an empirical observation. The phrase ``correct expansion factor'' admits two readings: (R1)~the least $l$ at which the $l$-expanded generators can be reduced to standard form, and (R2)~the $l$ at which their PSGSOP stops. We treat both. In the thesis~\cite[Sec.~6.6]{WildeThesis2008} the remark follows ``We have a conjecture for how to proceed with proving convergence,'' so (R2) may be the intended reading; our (R1) result (Theorem~\ref{thm:period}) is a theorem, while our (R2) evidence (Proposition~\ref{prop:greedy}) depends on how the loosely specified steps of PSGSOP are implemented. About Conjecture~\ref{conj:wb1} they added~\cite[Sec.~8]{WildeBrun2010QIP}: ``It is clear that this formula holds after we have expanded the original set of generators. [\dots] But we are not sure how to apply this formula to an initial set of unexpanded generators.'' In their worked example~\cite[Sec.~7]{WildeBrun2010QIP} they call the matrix $\Omega(D)$ obtained there ``not reducible to the standard form by any row operations'' and expand by $l=2$; we read this as a statement about the steps of PSGSOP, since for rational row operations it is false (Proposition~\ref{prop:wb-sec7}).
+
+This leaves four questions: (i)~in which sense the conjectures hold after expansion; (ii)~when their standard-form reading holds without expansion, i.e.\ when $\Omega(D)$ itself is congruent to $\Omega_\std(c,r-2c)$; (iii)~whether a finite expansion always suffices; (iv)~what the minimal factor $l_{\min}$ is.
+
+\emph{What ``optimal'' means here.} We read ``the optimal number of ebits'' in Conjectures~\ref{conj:wb1} and~\ref{conj:wb2} as the number $c$ of blocks $J$ in a standard form $\Omega_\std(c,n_a)$ that rational row operations reach from the (expanded) generators, divided by the expansion factor. It is invariant (congruence preserves rank), it is what Wilde and Brun's construction uses, and it is the sense in which they call the formula clear after expansion. It is also minimal in the entanglement-assisted stabilizer framework: by Lemma~\ref{lem:converse}, if the receiver's $c$ qubits per frame make the given generators, or rational row combinations of them, commute with each other and with all their frame shifts, then $c\ge\tfrac12\rank\Omega$, with equality possible without expansion exactly when $\Omega$ is congruent to standard form. The same bound holds for block codes and, per original frame, for every expansion. For a truncation to $L$ frames it holds only up to a bounded boundary term (Theorem~\ref{thm:toeplitz}), and the truncation can need fewer than $\tfrac L2\rank\Omega$ ebits: for $g=[1\mid D]$, with $\Omega=D+D^{-1}$, the truncation to an odd number $L$ of frames has the path-graph Gram matrix of rank $L-1$ and needs $(L-1)/2$ ebits. We prove no converse outside this framework, e.g.\ for an encoder whose sender-side stabilizer is not generated by rational row combinations of the given generators.
+
+\subsection{Main results}
+\begin{itemize}
+\item \emph{After expansion and asymptotically.} Every standard form reached after an $l$-expansion has $\tfrac12\rank\Omega$ ebits per original frame ($\rank_{\F_4(D)}HH^\dagger$ for imported quaternary codes); finite truncations to $L$ frames need $\tfrac L2\rank\Omega+O(1)$ ebits; no entanglement-assisted extension of the generators or of their expansions needs fewer than $\tfrac12\rank\Omega$ per frame in the stabilizer framework, and truncations only up to an $O(1)$ boundary term (Section~\ref{sec:expanded}).
+\item \emph{Exact criterion without expansion.} $\Omega$ is congruent to standard form if and only if its rank is even and every self-reciprocal irreducible $P\neq D+1$ divides the determinant of its nondegenerate part to even multiplicity (Theorem~\ref{thm:criterion}).
+\item \emph{All admissible expansion factors.} $\Omega_l$ reaches standard form if and only if a parity condition holds on the obstructing polynomials with roots raised to the power $l$; so $l_{\min}$ is finite, computable, and can be far below the period (Section~\ref{sec:expansion}).
+\item \emph{Finite impulse response.} If $\Omega$ is nondegenerate and $\det\Omega\neq1$, FIR row operations on the given generators reach no standard form at any $l$ (Proposition~\ref{prop:fir}).
+\item \emph{PSGSOP.} With a fixed pivot rule it stops at the period for one of the three codes of Theorem~\ref{thm:period} but not for the two others (it also does for $[1\mid D]$ and $[1\mid D+D^2]$), and can create nonzero diagonal entries (Proposition~\ref{prop:greedy}); we do not settle whether it always terminates.
+\end{itemize}
+Earlier work and the classical theory we use are discussed in Section~\ref{sec:related}.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{The field, the involution, and Hermitian forms}
+Let $K:=\F_2(D)$ with the involution $\sigma(f)(D)=\overline{f}(D):=f(D^{-1})$. Its fixed field is $F:=\F_2(t)$, $t:=D+D^{-1}$; indeed $D$ is a root of $X^2+tX+1\in F[X]$, so $[K:F]=2$, and $K/F$ is Galois with group $\{1,\sigma\}$, trace $\Tr(x)=x+\overline{x}$ and norm $N(x)=x\overline{x}$. Since $\overline D=D^{-1}$, for every $u\in F$,
+\begin{equation}\label{eq:trace-section}
+\Tr\!\Big(\frac{uD}{t}\Big)=\frac{u(D+D^{-1})}{t}=u .
+\end{equation}
+For a matrix $M$ over $K$ put $M^\dagger:=\overline{M}^\top$, i.e.\ $M^\dagger(D)=M^\top(D^{-1})$. A square $\Omega$ is \emph{$\sigma$-Hermitian} if $\Omega^\dagger=\Omega$; the matrix~\eqref{eq:omega-def} is $\sigma$-Hermitian, and each diagonal entry $\sum_j\big(z_{ij}(D)x_{ij}(D^{-1})+x_{ij}(D)z_{ij}(D^{-1})\big)$ lies in $F$ and has zero constant term.
+
+A $\sigma$-Hermitian $\Omega\in K^{r\times r}$ defines the form $h(v,w)=v\,\Omega\,w^\dagger$ on row vectors $v,w\in K^r$; $h$ is $K$-linear in $v$, $h(w,v)=\overline{h(v,w)}$, and $h(v,v)\in F$. If the rows of $R\in\GL_r(K)$ are new basis vectors, their Gram matrix is $R\,\Omega R^\dagger$ (\emph{congruence}), and $\det(R\Omega R^\dagger)=N(\det R)\det\Omega$. The form is \emph{nondegenerate} if $\Omega$ is invertible. Let $\rho=\rank_K\Omega$. Choosing a basis $u_1,\dots,u_r$ of $K^r$ whose last $r-\rho$ vectors span the radical $\{v:v\Omega=0\}$ gives $U\in\GL_r(K)$ with $U\Omega U^\dagger=\Omega_0\oplus 0_{r-\rho}$ and $\Omega_0\in\GL_\rho(K)$ $\sigma$-Hermitian; we call any such $\Omega_0$ a \emph{nondegenerate core} of $\Omega$.
+
+\subsection{Self-reciprocal polynomials and norms}
+A nonconstant $P\in\F_2[D]$ is \emph{self-reciprocal} if $P^*(D):=D^{\deg P}P(D^{-1})=P(D)$. If $P\neq D,D+1$ is self-reciprocal and irreducible, its roots $\alpha$ satisfy $\alpha\ne\alpha^{-1}$ and come in pairs $\{\alpha,\alpha^{-1}\}$, so $\deg P=2d$ is even; then $D^{-d}P(D)$ is $\sigma$-invariant, hence equals $q_P(t)$ for some $q_P\in\F_2[t]$ of degree $d$, and $q_P$ is irreducible (a factorization $q_P=ab$ would give $P=(D^{\deg a}a(t))(D^{\deg b}b(t))$). For $a\in F^\times$ and irreducible $P$ let $v_P(a)$ be the $P$-adic valuation in $\F_2[D]$.
+
+\begin{lemma}[Norm group]\label{lem:norm}
+An element $a\in F^\times$ lies in $N(K^\times)$ if and only if $v_P(a)$ is even for every self-reciprocal irreducible $P\in\F_2[D]\setminus\{D,D+1\}$.
+\end{lemma}
+
+\begin{proof}
+\emph{Necessity.} If $a=f\overline f$ and $P$ is self-reciprocal, then $P(D^{-1})=D^{-\deg P}P(D)$, so $v_P(\overline f)=v_P(f)$ and $v_P(a)=2v_P(f)$.
+
+\emph{Sufficiency.} Write $a=t^k\prod_iq_i(t)^{e_i}$ with distinct monic irreducible $q_i\in\F_2[t]\setminus\{t\}$ and $k,e_i\in\Z$. First, $t=(D+1)(D^{-1}+1)=N(D+1)$. Next fix $q=q_i$ of degree $d$ and let $\Psi(D):=D^dq(D+D^{-1})\in\F_2[D]$, which is self-reciprocal of degree $2d$. It is squarefree: $q$ and $q'$ are coprime in $\F_2[t]$, say $\phi q+\chi q'=1$; the derivative of $q(D+D^{-1})$ is $q'(t)(1+D^{-2})$, so a repeated factor $P$ of $\Psi$ with $P\ne D+1$ would divide both $q(t)$ and $q'(t)$ in $\F_2[D,D^{-1}]$, hence divide $1$; and $D+1\nmid \Psi$ because $q(0)\neq 0$. The irreducible factors of $\Psi$ are permuted by $P\mapsto P^*$. If some factor $P$ is self-reciprocal, let $\alpha$ be a root of $P$; then $\alpha+\alpha^{-1}$ is a root of both $q_P$ and $q$, which are monic and irreducible over $\F_2$, so $q_P=q$ and $\Psi=P$; then $v_P(a)=e_i$ is even by hypothesis and $q^{e_i}=N(q^{e_i/2})$. Otherwise $\Psi=\prod_j P_jP_j^*$ with $P_j\neq P_j^*$. Each $N(P_j)=P_j(D)P_j(D^{-1})=D^{-\deg P_j}P_jP_j^*$ is a $\sigma$-invariant Laurent polynomial, hence a nonconstant polynomial in $t$, and $q(t)=D^{-d}\Psi=\prod_jN(P_j)$; as $q$ is irreducible there is only one pair, so $q=N(P_1)$ and $q^{e_i}=N(P_1^{e_i})$. As $N(K^\times)$ is a group, $a\in N(K^\times)$.
+\end{proof}
+
+\subsection{Frame expansion}
+For $l\ge1$ write $\theta:=D^{1/l}$ and let $\lfloor\cdot\rfloor$ keep only the integer powers of $D$ in a Laurent series in $\theta$. Wilde and Brun~\cite[Sec.~4.2]{WildeBrun2010QIP} define the $l$-expanded check matrix $H_l(D)=\lfloor R_l(\theta)H(\theta)C_l(\theta)\rfloor$, which groups frames $l$ at a time; here $R_l(\theta)$ stacks the blocks $\theta^aI_r$, $0\le a<l$, and $C_l(\theta)$ places the blocks $\theta^{-c}I_n$, $0\le c<l$, side by side in the $Z$ part and in the $X$ part. So the $(a,c)$ block of $H_l$ is $\lfloor\theta^{a-c}H(\theta)\rfloor$, and its shifted symplectic product matrix $\Omega_l(D)\in\F_2[D,D^{-1}]^{lr\times lr}$ consists of $l\times l$ blocks of size $r\times r$,
+\begin{equation}\label{eq:omega-l-blocks}
+[\Omega_l(D)]_{a,b}=\big\lfloor D^{(a-b)/l}\,\Omega(D^{1/l})\big\rfloor,\qquad 0\le a,b<l,
+\end{equation}
+which is~\cite[Lemma~1]{WildeBrun2010QIP}. We include the short derivation. For Laurent polynomials $f,g$ in $\theta$, write $f=\sum_{c=0}^{l-1}\theta^{c}\lfloor\theta^{-c}f\rfloor$ and $g=\sum_{c=0}^{l-1}\theta^{-c}\lfloor\theta^{c}g\rfloor$ (sorting exponents by residue mod~$l$); in $fg$ only the products with equal $c$ have integer exponents, so
+\[
+\lfloor fg\rfloor=\sum_{c=0}^{l-1}\lfloor\theta^{-c}f\rfloor\,\lfloor\theta^{c}g\rfloor .
+\]
+Apply this entrywise with $f=\theta^aH_Z(\theta)$ and $g=\theta^{-b}H_X^\top(\theta^{-1})$, and likewise with $Z$ and $X$ exchanged. Since $\lfloor\theta^{c-b}H_X^\top(\theta^{-1})\rfloor$ is the block $\lfloor\theta^{b-c}H_X(\theta)\rfloor^\top$ with $D$ replaced by $D^{-1}$, the sum over $c$ is the $(a,b)$ block of $Z_lX_l^\top(D^{-1})+X_lZ_l^\top(D^{-1})$, which is~\eqref{eq:omega-l-blocks}. For the Sec.~7 example of~\cite{WildeBrun2010QIP},~\eqref{eq:omega-l-blocks} with $l=2$ reproduces the matrix $\Omega_2(D)$ printed there.
+
+\subsection{Row operations and encoders}\label{sec:rowops}
+Wilde and Brun allow rational row operations explicitly~\cite[Sec.~2]{WildeBrun2010QIP}: ``We can even premultiply check matrix $H(D)$ by an arbitrary matrix $R(D)$ with rational polynomial entries without changing the error-correcting properties of the code,'' and step~3 of their own orthogonalization procedure divides a generator by a polynomial; such operations are realized by infinite-depth CNOT gates~\cite[Sec.~7]{WildeBrun2010QIP}. A Laurent-polynomial $R\in\GL_r(\F_2[D,D^{-1}])$ has a unit determinant $D^k$ and is realized by a finite-depth circuit; the memory of finite-depth encoders is studied in~\cite{Wilde2009Shift,HoushmandHKWilde2012}. Every rational $R$ can be made causal: multiplying all of $R$ by a scalar $D^k$ leaves $R\Omega R^\dagger$ unchanged, since $D^k\cdot D^{-k}=1$, and every denominator becomes a polynomial with constant term~$1$ after removing powers of $D$. Rational operations are the setting of Wilde and Brun's encoders, which use infinite-depth operations on the sender's side and assume noiseless encoding~\cite[Sec.~6.3.1]{WildeThesis2008}. We compare the two groups by circuit depth and memory only. For quantum convolutional encoders without entanglement assistance, recursion has a further cost: such an encoder cannot be both recursive and noncatastrophic~\cite{PoulinTillichOllivier2009,HoushmandWilde2013}. This no-go theorem does not apply to entanglement-assisted encoders, the subject of this paper: Houshmand and Wilde show why the no-go theorem does not apply with entanglement assistance~\cite{HoushmandWilde2013}, and Wilde, Hsieh and Babar construct entanglement-assisted convolutional encoders that are both recursive and noncatastrophic~\cite{WildeHsiehBabar2014}. The asymptotic rate result of the next section works with finite blocks and needs no infinite-depth operation.
+
+\section{The Formulas After Expansion and Asymptotically}\label{sec:expanded}
+
+\begin{theorem}[Polyphase invariance]\label{thm:polyphase}
+Let $l\ge1$, $E:=\F_2(\theta)$ with $\theta^l=D$, so $[E:K]=l$. For $A\in M_r(K)$ let $\mu_l(A)\in M_{lr}(K)$ be the matrix of the $K$-linear map $x\mapsto A(\theta)x$ on column vectors $x\in E^r$ in the $K$-basis $\{\theta^{-a}e_i\}$, ordered by $(a,i)$.
+\begin{enumerate}
+\item[(a)] $\mu_l(\Omega)=\Omega_l$ for every Laurent-polynomial matrix $\Omega$, and $\mu_l$ is a $\dagger$-ring homomorphism: $\mu_l(AB)=\mu_l(A)\mu_l(B)$ and $\mu_l(A^\dagger)=\mu_l(A)^\dagger$.
+\item[(b)] $\rank_K\Omega_l=l\cdot\rank_K\Omega$.
+\item[(c)] For every $A\in\GL_r(K)$, $\det\mu_l(A)=N_{E/K}\big(\det A(\theta)\big)$; in particular $\det\Omega_l=N_{E/K}(\det\Omega(\theta))$ if $\Omega$ is invertible.
+\item[(d)] If $R\,\Omega_lR^\dagger=\Omega_\std(c_l,lr-2c_l)$ for some $R\in\GL_{lr}(K)$, then $c_l/l=\tfrac12\rank_K\Omega$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) The set $\{1,\theta^{-1},\dots,\theta^{-(l-1)}\}$ is a $K$-basis of $E$. For $f(\theta)=\sum_nf_n\theta^n\in\F_2[\theta,\theta^{-1}]$ and $0\le b<l$, each term $f_n\theta^{n-b}$ of $f(\theta)\theta^{-b}$ equals $f_nD^{j}\theta^{-a}$ with $a\in\{0,\dots,l-1\}$, $a\equiv b-n\pmod l$, $j=(n-b+a)/l$; collecting terms,
+\[
+\theta^{-b}f(\theta)=\sum_{a=0}^{l-1}\big\lfloor \theta^{a-b}f(\theta)\big\rfloor\,\theta^{-a}.
+\]
+So the column of $\mu_l(A)$ indexed by $\theta^{-b}e_j$ has the entries $\lfloor \theta^{a-b}A_{ij}(\theta)\rfloor$ in the rows indexed by $\theta^{-a}e_i$, which are the blocks~\eqref{eq:omega-l-blocks}, so $\mu_l(\Omega)=\Omega_l$. The map $\mu_l$ is the composite of the ring isomorphism $M_r(K)\to M_r(E)$, $A(D)\mapsto A(\theta)$ (induced by the field isomorphism $K\to E$, $D\mapsto\theta$; note that this is not the inclusion $K\subset E$, under which $D=\theta^l$), with the regular representation of $M_r(E)$ on $E^r\cong K^{lr}$; both are ring homomorphisms, so $\mu_l$ is multiplicative. For a Laurent-polynomial matrix $A$, $[\mu_l(A^\dagger)]_{a,b}=\lfloor \theta^{a-b}A^\top(\theta^{-1})\rfloor$, which is $[\mu_l(A)]_{b,a}^\top=\lfloor \theta^{b-a}A(\theta)\rfloor^\top$ with $\theta$ replaced by $\theta^{-1}$; so $\mu_l(A^\dagger)=\mu_l(A)^\dagger$. A general $A\in M_r(K)$ is $A=s^{-1}B$ with $B$ Laurent-polynomial and $0\ne s\in\F_2[D]$; then $\mu_l(A^\dagger)=\mu_l(\overline s)^{-1}\mu_l(B^\dagger)=(\mu_l(s)^\dagger)^{-1}\mu_l(B)^\dagger=\mu_l(A)^\dagger$ since the scalar $s$ commutes with $B$.
+
+(b) The kernel of $\mu_l(\Omega)$ is the kernel of $x\mapsto\Omega(\theta)x$ on $E^r$, of $K$-dimension $l\,(r-\rank_E\Omega(\theta))$, and $\rank_E\Omega(\theta)=\rank_K\Omega(D)$ because $\theta\mapsto D$ is a field isomorphism $E\to K$.
+
+(c) $\mu_l(A)$ is the matrix over $K$ of the $E$-linear map $T:x\mapsto A(\theta)x$, and for an $E$-linear endomorphism $T$ of $E^r$, $\det_K T=N_{E/K}(\det_ET)$, a standard fact. In block form: after reordering the $K$-basis by $(i,a)$, $\mu_l(A)$ is an $r\times r$ matrix of pairwise commuting $l\times l$ blocks, the matrices of multiplication by $A_{ij}(\theta)$ on $E$, and Kov\'acs, Silver and Williams~\cite{KovacsSilverWilliams1999} show that the determinant of such a matrix is the determinant of the block obtained by expanding the $r\times r$ determinant formally in the blocks, here the matrix of multiplication by $\det A(\theta)$, whose determinant is $N_{E/K}(\det A(\theta))$. For completeness, a direct proof: both sides are multiplicative and vanish for singular $T$, $\GL_r(E)$ is generated by elementary transvections (for which both sides are $1$, a transvection being unipotent over $K$ as well) and by $\diag(e,1,\dots,1)$ (for which both sides are $N_{E/K}(e)$, the determinant of multiplication by $e$ on $E$). Reordering the basis does not change the determinant.
+
+(d) Congruence preserves rank, so $2c_l=\rank\Omega_l=l\rank\Omega$ by~(b).
+\end{proof}
+
+Part~(d) is a corollary of rank invariance, and it is the sense in which Wilde and Brun call Conjecture~\ref{conj:wb1} clear after expansion: whenever an expansion reaches standard form, it uses exactly $\tfrac12\rank\Omega$ ebits per original frame. The substantial questions are whether some expansion reaches standard form and which $l$ do; they are the subject of the next two sections.
+
+\subsection{The ebit lower bound}
+In an entanglement-assisted code the receiver holds one half of each of $c$ ebits per frame (per block, for block codes), and the code's stabilizer is generated by extended rows $[H_Z,B_Z\mid H_X,B_X]$, where $B=[B_Z\mid B_X]$ describes the action of the generators on the receiver's halves; these rows must commute with each other and with all their frame shifts~\cite{BrunDevetakHsieh2006,WildeBrun2010QIP}. Let $k$ be either $\F_2$ with the trivial involution (block codes) or $K$ with $\sigma$ (convolutional codes), and write $M^\dagger$ for the conjugate transpose.
+
+\begin{lemma}[Ebit lower bound]\label{lem:converse}
+Let $H=[H_Z\mid H_X]\in k^{r\times2n}$, $\Omega=H_ZH_X^\dagger+H_XH_Z^\dagger$ and $\rho=\rank_k\Omega$. Let $B=[B_Z\mid B_X]\in k^{r\times2c}$ be such that the rows of $[H_Z,B_Z\mid H_X,B_X]$ have zero (shifted) symplectic product matrix.
+\begin{enumerate}
+\item[(a)] $c\ge\rho/2$; so $c\ge(\rho+1)/2$ if $\rho$ is odd.
+\item[(b)] Let $\rho$ be even. Such a $B$ with $c=\rho/2$ exists if and only if $\Omega$ is congruent to $\Omega_\std(\rho/2,r-\rho)$. (For odd $\rho$, (a) already excludes $c=\rho/2$, and (b) says nothing.)
+\end{enumerate}
+Both statements hold unchanged with $H$ replaced by $RH$ for any $R\in\GL_r(k)$.
+\end{lemma}
+
+\begin{proof}
+The symplectic product matrix of the extended rows is $\Omega+B_ZB_X^\dagger+B_XB_Z^\dagger=\Omega+B\Lambda B^\dagger$ with $\Lambda:=\left(\begin{smallmatrix}0&I_c\\I_c&0\end{smallmatrix}\right)$, so in characteristic~$2$ the hypothesis says $\Omega=B\Lambda B^\dagger$. (a)~$\rho=\rank(B\Lambda B^\dagger)\le\rank B\le2c$. (b)~If $c=\rho/2$, then $\rank B=2c$ by~(a), so some $R\in\GL_r(k)$ has $RB=\left(\begin{smallmatrix}I_{2c}\\0\end{smallmatrix}\right)$, and $R\Omega R^\dagger=\Lambda\oplus0_{r-2c}$, which a permutation of the first $2c$ rows and columns (pairing $i$ with $c+i$) turns into $\Omega_\std(c,r-2c)$. Conversely, let $R\Omega R^\dagger=\Omega_\std(c,r-2c)$ with $2c=\rho$, and let $E\in\F_2^{r\times2c}$ have rows $e_i$ in position $2i-1$ and $e_{c+i}$ in position $2i$ for $i\le c$ ($e_j$ the unit vectors) and zero rows after these; then $E\Lambda E^\dagger=\Omega_\std(c,r-2c)$, and $B:=R^{-1}E$ satisfies $B\Lambda B^\dagger=R^{-1}\Omega_\std(c,r-2c)(R^\dagger)^{-1}=\Omega$. Finally $RH$ has the matrix $R\Omega R^\dagger$, of the same rank and congruence class.
+\end{proof}
+
+For block codes, (a) is the lower bound credited in~\cite{WildeBrun2008} to Gottesman, and with the standard form over $\F_2$ it gives~\eqref{eq:block-formula}. For a convolutional code, Lemma~\ref{lem:converse} applied to the $l$-expanded generators and Theorem~\ref{thm:polyphase}(b) give at least $l\rho/2$ ebits per $l$-frame, i.e.\ at least $\tfrac12\rank\Omega$ per original frame for every $l$, with equality exactly when $\Omega_l$ is congruent to standard form. Over $K$ the receiver's part $B=R^{-1}E$ in~(b) may be rational, but in operational terms nothing rational acts on the receiver: since $R[H\mid B]=[RH\mid E]$ (with $B$ split into its $Z$ and $X$ columns as above), the row-combined generators $RH$, extended by the constant receiver part $E$, commute with each other and with all their frame shifts. In $E$ the two generators of the $i$-th block $J$ act on the receiver's half of the $i$-th ebit by $Z$ and by $X$, one ebit per block $J$ and per frame; the rational operation $R$ acts only on the sender's side, where Wilde and Brun realize it by an infinite-depth circuit (Section~\ref{sec:rowops}).
+
+\subsection{Quaternary codes}
+Let $\F_4=\F_2(\omega)$, $\omega^2=\omega+1$, with Frobenius conjugation $x\mapsto\hat x:=x^2$ (so $\hat\omega=\omega^2=\omega+1$) and trace $\tr(x)=x+\hat x\in\F_2$. For a matrix $H(D)$ over $\F_4[D]$ let $\hat H$ be its coefficientwise conjugate. Wilde and Brun write $H^\dagger(D):=\hat H(D)^\top$, so the matrix in Conjecture~\ref{conj:wb2} is
+\[
+G(D):=H(D)H^\dagger(D^{-1})=H(D)\,\hat H(D^{-1})^\top .
+\]
+The map $\gamma(a+b\omega)=(a\mid a+b)$ ($a,b\in\F_2$) identifies $\F_4$ with $\F_2^2$ (so $\omega,1,\hat\omega$ correspond to the Paulis $X,Y,Z$ as in~\cite[Sec.~6.2]{WildeBrun2010QIP}), and applies coefficientwise and entrywise to rows over $\F_4[D]$. The imported code of $H\in\F_4[D]^{r\times n}$ has the $2r$ binary rows $\gamma(\omega h_i)$, $i\le r$, followed by $\gamma(\hat\omega h_i)$; let $\widetilde\Omega$ be its shifted symplectic product matrix.
+
+\begin{theorem}[Quaternary rank doubling]\label{thm:quaternary}
+$\rank_{\F_2(D)}\widetilde\Omega=2\,\rank_{\F_4(D)}G$. In particular $\rank\widetilde\Omega$ is even and $\tfrac12\rank\widetilde\Omega=\rank G$.
+\end{theorem}
+
+\begin{proof}
+For $x,z,x',z'\in\F_2$, $\gamma^{-1}(z\mid x)=\omega x+\hat\omega z$, and $(\omega x+\hat\omega z)\widehat{(\omega x'+\hat\omega z')}=xx'+zz'+\hat\omega xz'+\omega zx'$, whose trace is $xz'+zx'$ because $\tr1=0$, $\tr\omega=\tr\hat\omega=1$. Applied to coefficients, the shifted symplectic product of $\gamma(a)$ and $\gamma(b)$, for rows $a,b$ over $\F_4[D]$, is $\tr\big(a(D)\hat b(D^{-1})^\top\big)$ with $\tr$ taken coefficientwise. Since $\tr(yG)=yG+\hat y\hat G$ for $y\in\F_4$, and $\omega\hat\omega=1$, $\omega\hat{\hat\omega}=\omega^2=\hat\omega$, we get
+\[
+\widetilde\Omega=\begin{pmatrix}1&\hat\omega\\ \omega&1\end{pmatrix}\otimes G+\begin{pmatrix}1&\omega\\ \hat\omega&1\end{pmatrix}\otimes\hat G .
+\]
+Let $B_0=\begin{pmatrix}1&\hat\omega\\1&\omega\end{pmatrix}$, $\det B_0=\omega+\hat\omega=1$, and $B=B_0\otimes I_r$, $B^*=\hat B^\top$. Direct multiplication over $\F_4$ gives
+\begin{gather*}
+B_0\begin{pmatrix}1&\hat\omega\\ \omega&1\end{pmatrix}\hat B_0^\top=\begin{pmatrix}0&0\\0&1\end{pmatrix},\\
+B_0\begin{pmatrix}1&\omega\\ \hat\omega&1\end{pmatrix}\hat B_0^\top=\begin{pmatrix}1&0\\0&0\end{pmatrix},
+\end{gather*}
+so $B\,\widetilde\Omega\,B^*=\hat G\oplus G$ with $B$ invertible. Extending scalars to $\F_4(D)$ does not change $\rank\widetilde\Omega$, and $\rank\hat G=\rank G$ because coefficientwise conjugation is a field automorphism of $\F_4(D)$. Hence $\rank\widetilde\Omega=2\rank G$.
+\end{proof}
+
+\subsection{Finite truncations}
+Write $\Omega(D)=\sum_{k=-\nu}^{\nu}\Omega_kD^k$ ($\Omega_k\in\F_2^{r\times r}$, $\Omega_{-k}=\Omega_k^\top$). For $L>2\nu$ let $\Omega^{(L)}_{\mathrm{open}},\Omega^{(L)}_{\mathrm{per}}\in\F_2^{Lr\times Lr}$ have $r\times r$ blocks
+\[
+[\Omega^{(L)}_{\mathrm{open}}]_{s,s'}=\Omega_{s-s'},\qquad[\Omega^{(L)}_{\mathrm{per}}]_{s,s'}=\sum_{k\equiv s-s'\ (\mathrm{mod}\ L)}\Omega_k,
+\]
+for $0\le s,s'<L$ (with $\Omega_k=0$ for $|k|>\nu$). By the definition of $\Omega(D)$, $\Omega_k$ collects the symplectic products of the generators with the generators shifted by $k$ frames. Hence $\Omega^{(L)}_{\mathrm{open}}$ (or its transpose, depending on the shift convention, which does not affect ranks) is the symplectic Gram matrix of the $Lr$ rows $D^sh_i$, $0\le s<L$, regarded as a block code on $L+\deg H$ frames, and $\Omega^{(L)}_{\mathrm{per}}$ is that of the tail-biting code on $L$ frames. Both are alternating: the diagonal of $\Omega_0$ is zero (Section~\ref{sec:prelim}) and $\Omega_{-k}=\Omega_k^\top$. By~\eqref{eq:block-formula} these block codes need exactly $c_{\mathrm{open}}(L)=\tfrac12\rank\Omega^{(L)}_{\mathrm{open}}$ and $c_{\mathrm{per}}(L)=\tfrac12\rank\Omega^{(L)}_{\mathrm{per}}$ ebits.
+
+\begin{theorem}[Asymptotic rate]\label{thm:toeplitz}
+Let $\rho=\rank_{\F_2(D)}\Omega$. There is $C=C(\Omega)$ such that for all $L>2\nu$
+\[
+\big|\rank\Omega^{(L)}_{\mathrm{open}}-L\rho\big|\le C,\qquad\big|\rank\Omega^{(L)}_{\mathrm{per}}-L\rho\big|\le C+2r\nu .
+\]
+Hence $c_{\mathrm{open}}(L)/L$ and $c_{\mathrm{per}}(L)/L$ tend to $\tfrac12\rank_{\F_2(D)}\Omega$, which for imported quaternary codes equals $\rank_{\F_4(D)}H(D)H^\dagger(D^{-1})$.
+\end{theorem}
+
+\begin{proof}
+The ring $\F_2[D,D^{-1}]$ is a principal ideal domain, so there are $U,V\in\GL_r(\F_2[D,D^{-1}])$ with $U\Omega V=S=\diag(s_1,\dots,s_\rho,0,\dots,0)$ (Smith normal form). Each $s_i$ is determined up to a unit $D^k$; absorbing these units into $U$ we may assume $s_i\in\F_2[D]$ and $s_i(0)=1$. Let $M\ge\nu$ bound the bandwidth (largest $|k|$ with a nonzero coefficient of $D^k$) of $U,U^{-1},V,V^{-1}$ and $S$. For a Laurent matrix $A$ let $\mathcal T_L(A)\in\F_2^{Lr\times Lr}$ have blocks $[\mathcal T_L(A)]_{s,s'}=A_{s-s'}$; thus $\mathcal T_L(\Omega)=\Omega^{(L)}_{\mathrm{open}}$.
+
+If $A$ has bandwidth at most $M$, then for every $B$ the block rows $s\in\{M,\dots,L-1-M\}$ of $\mathcal T_L(AB)$ and $\mathcal T_L(A)\mathcal T_L(B)$ coincide, since $\sum_{0\le k<L}A_{s-k}B_{k-s'}$ then contains every nonzero term of $\sum_{k\in\Z}A_{s-k}B_{k-s'}$. So the two matrices differ in at most $2Mr$ rows. In particular $\mathcal T_L(U)\mathcal T_L(U^{-1})$ differs from $I_{Lr}$ in at most $2Mr$ rows, so $\rank\mathcal T_L(U)\ge Lr-2Mr$, and likewise for $V$. Applying the row estimate to $U\cdot(\Omega V)$ and to $\Omega\cdot V$,
+\[
+\mathcal T_L(S)=\mathcal T_L(U)\,\mathcal T_L(\Omega)\,\mathcal T_L(V)+\Delta,\qquad\rank\Delta\le 4Mr .
+\]
+By Sylvester's inequality $\rank(XY)\ge\rank X+\rank Y-Lr$, $\rank\mathcal T_L(U)\mathcal T_L(\Omega)\mathcal T_L(V)\ge\rank\mathcal T_L(\Omega)-4Mr$; trivially it is at most $\rank\mathcal T_L(\Omega)$. Hence $|\rank\mathcal T_L(S)-\rank\mathcal T_L(\Omega)|\le 8Mr$. Up to a permutation, $\mathcal T_L(S)=\bigoplus_{i\le\rho}\mathcal T_L(s_i)\oplus0$, and $\mathcal T_L(s_i)$ is lower triangular with diagonal $s_i(0)=1$, so $\rank\mathcal T_L(S)=L\rho$. This proves the first bound with $C=8Mr$ for $L>2M$; for $2\nu<L\le2M$ it holds trivially because both ranks lie in $[0,2Mr]$. The matrices $\Omega^{(L)}_{\mathrm{per}}$ and $\Omega^{(L)}_{\mathrm{open}}$ agree outside the first and last $\nu$ block rows, which gives the second bound. Dividing by $2L$ gives the limits, and Theorem~\ref{thm:quaternary} gives the quaternary value.
+\end{proof}
+
+Since the block codes realise $c_{\mathrm{open}}(L)$ ebits~\cite{BrunDevetakHsieh2006,WildeBrun2008} and, by Lemma~\ref{lem:converse}(a) with $k=\F_2$, no block code with these generators can use fewer, Theorem~\ref{thm:toeplitz} gives, for the truncated block codes, the optimal rate $\tfrac12\rank\Omega$ ebits per frame up to a bounded boundary term; this is the sense in which Conjectures~\ref{conj:wb1} and~\ref{conj:wb2} hold asymptotically. It is a statement about these block codes, not about the convolutional code itself.
+
+\section{Standard Form Without Expansion}\label{sec:criterion}
+
+\begin{lemma}[Rank two]\label{lem:rank2}
+Let $\Omega_0=\begin{pmatrix}a&b\\ \overline b&d\end{pmatrix}\in\GL_2(K)$ be $\sigma$-Hermitian. Then $\Omega_0$ is congruent to $J$ if and only if $\det\Omega_0=ad+b\overline b\in N(K^\times)$. If $\det\Omega_0=u\overline u$ and $a\neq0$, then $R\,\Omega_0R^\dagger=J$ for
+\begin{equation}\label{eq:explicit-2x2}
+R=\begin{pmatrix}x&1\\[2pt] \dfrac{\lambda x+1}{\overline u}&\dfrac{\lambda}{\overline u}\end{pmatrix},\qquad x:=\frac{\overline b+u}{a},\quad\lambda:=\frac{aD}{tu}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $R\Omega_0R^\dagger=J$ then $N(\det R)\det\Omega_0=\det J=1$, so $\det\Omega_0=N(\det R^{-1})$. Conversely let $\det\Omega_0=u\overline u$. If $a=0$ then $b\ne0$; the rows $e_1$ and $\overline b^{-1}e_2$ have Gram matrix $\begin{pmatrix}0&1\\1&d'\end{pmatrix}$ with $d'\in F$, and replacing the second row $w$ by $w+\tfrac{d'D}{t}e_1$ changes $d'$ to $d'+\Tr(d'D/t)=0$ by~\eqref{eq:trace-section}. If $a\neq0$, let $v=(x,1)$. Using $\overline a=a$,
+\[
+\begin{aligned}
+v\Omega_0v^\dagger&=ax\overline x+\overline b\,\overline x+bx+d\\
+&=a^{-1}\big[(\overline b+u)(b+\overline u)+\overline b(b+\overline u)\\
+&\qquad\ +b(\overline b+u)+ad\big]\\
+&=a^{-1}\big(ad+b\overline b+u\overline u\big)=0,
+\end{aligned}
+\]
+and $v\Omega_0e_1^\dagger=xa+\overline b=u$. Put $w'=\lambda v+e_1$. Then $v\Omega_0w'^\dagger=u$ and $w'\Omega_0w'^\dagger=a+\lambda u+\overline{\lambda u}=a+\Tr(aD/t)=0$. With $w=\overline u^{-1}w'$ we get $v\Omega_0w^\dagger=u\cdot u^{-1}=1$ and $w\Omega_0w^\dagger=0$; the rows of $R$ are $v$ and $w$.
+\end{proof}
+
+\begin{lemma}[No alternating forms; diagonalization]\label{lem:diag}
+Let $h$ be a nondegenerate $\sigma$-Hermitian form on $V=K^n$, $n\ge1$.
+\begin{enumerate}
+\item[(a)] There is $v\in V$ with $h(v,v)\neq0$.
+\item[(b)] If $\Omega_0$ is the Gram matrix of $h$, there is $R\in\GL_n(K)$ with $R\,\Omega_0R^\dagger=\diag(a_1,\dots,a_n)$, $a_i\in F^\times$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) As $h$ is nondegenerate there are $x,y$ with $\beta:=h(y,x)\neq0$. Suppose $h(x,x)=h(y,y)=0$. For $\lambda\in K$, $h(x+\lambda y,x+\lambda y)=\lambda\beta+\overline{\lambda\beta}=\Tr(\lambda\beta)$, and $\lambda=\beta^{-1}D/t$ gives $\Tr(D/t)=1$ by~\eqref{eq:trace-section}. (The only input is $\sigma\neq\mathrm{id}$; for $\sigma=\mathrm{id}$ in characteristic~$2$ alternating forms exist, which is the block case over $\F_2$.)
+
+(b) Induction on $n$. Pick $v_1$ as in (a) and $a_1:=h(v_1,v_1)\in F^\times$. With $W=\{w:h(w,v_1)=0\}$, every $v$ equals $h(v,v_1)a_1^{-1}v_1+(v-h(v,v_1)a_1^{-1}v_1)\in Kv_1+W$ and $Kv_1\cap W=0$, so $V=Kv_1\perp W$. A vector of $W$ orthogonal to $W$ is orthogonal to $V$, hence zero, so $h|_W$ is nondegenerate, and induction gives an orthogonal basis.
+\end{proof}
+
+\begin{lemma}[Splitting a hyperbolic plane]\label{lem:split}
+Let $h$ be nondegenerate on $K^n$ with Gram matrix $\Omega_0$, and let $x\neq0$ with $h(x,x)=0$. Then $\Omega_0$ is congruent to $J\oplus\Omega_1$ with $\Omega_1\in\GL_{n-2}(K)$ $\sigma$-Hermitian and $\det\Omega_1\in\det\Omega_0\cdot N(K^\times)$.
+\end{lemma}
+
+\begin{proof}
+Choose $y_0$ with $\beta:=h(x,y_0)\neq0$ and put $y_1=\overline\beta^{-1}y_0$, so $h(x,y_1)=1$; in particular $n\ge2$. Let $b=h(y_1,y_1)\in F$ and $y=y_1+\lambda x$ with $\lambda=bD/t$. Then $h(x,y)=1$ and $h(y,y)=b+\lambda+\overline\lambda=b+\Tr(\lambda)=0$. Let $P=Kx+Ky$; its Gram matrix is $J$. For $v\in K^n$ the vector $v-h(v,y)x-h(v,x)y$ is orthogonal to $x$ and $y$, so $K^n=P\perp P^\perp$, and as in Lemma~\ref{lem:diag}(b) $h|_{P^\perp}$ is nondegenerate. A basis $x,y,\dots$ adapted to this decomposition gives $R$ with $R\Omega_0R^\dagger=J\oplus\Omega_1$, and $N(\det R)\det\Omega_0=\det J\det\Omega_1=\det\Omega_1$ since $\det J=-1=1$.
+\end{proof}
+
+\begin{lemma}[Ternary forms are isotropic]\label{lem:ternary}
+For $a_1,a_2,a_3\in F^\times$ there is $0\neq x\in K^3$ with $\sum_ia_ix_i\overline{x_i}=0$. Hence every nondegenerate $\sigma$-Hermitian form of dimension $n\ge3$ over $K$ has a nonzero isotropic vector.
+\end{lemma}
+
+\begin{proof}
+Multiplying all $a_i$ by the square of a common denominator does not change the zero set, so assume $a_i\in\F_2[t]$, and let $e=\max_i\deg a_i$. The pair $\{1,D\}$ is an $F$-basis of $K$, and since $\overline D=D^{-1}$, for $u,v\in F$
+\[
+N(u+vD)=(u+vD)(u+vD^{-1})=u^2+t\,uv+v^2
+\]
+Put $x_i=u_i+v_iD$ with unknown $u_i=\sum_{k=0}^{e}y_{ik}t^k$, $v_i=\sum_{k=0}^{e}z_{ik}t^k$, $y_{ik},z_{ik}\in\F_2$: there are $6(e+1)$ unknowns. Then
+\[
+\varphi:=\sum_{i=1}^3a_i\,(u_i^2+t\,u_iv_i+v_i^2)\in\F_2[t]
+\]
+has degree at most $3e+1$, and each of its $3e+2$ coefficients is a homogeneous quadratic polynomial over $\F_2$ in the unknowns. The sum of their degrees is $2(3e+2)=6e+4<6e+6$, so by the Chevalley--Warning theorem~\cite{Chevalley1935,Warning1935} the number of common zeros in $\F_2^{6(e+1)}$ is even. The zero vector is one, so there is a nonzero one, giving $(u,v)\neq0$ with $\varphi=0$, i.e.\ $0\ne x\in K^3$ with $\sum_ia_iN(x_i)=0$. For the second statement take an orthogonal basis from Lemma~\ref{lem:diag}(b) and apply the first to three of its vectors.
+\end{proof}
+
+This is Lang's argument for the Tsen--Lang theorem that $\F_2(t)$ is a $C_2$-field~\cite{Lang1952}, \cite[Ch.~2]{Greenberg1969}, specialized to the $6$-variable form $\varphi$. No nonsingularity hypothesis and no local-global principle is needed. For two variables the count is $4\not>4$, consistent with the norm obstruction of Lemma~\ref{lem:rank2}.
+
+\begin{theorem}[Exact criterion]\label{thm:criterion}
+Let $\Omega\in K^{r\times r}$ be $\sigma$-Hermitian of rank $\rho$ with a nondegenerate core $\Omega_0$. There is $R\in\GL_r(K)$ with $R\,\Omega\,R^\dagger=\Omega_\std(c,r-2c)$ if and only if
+\begin{enumerate}
+\item[(1)] $\rho=2c$ is even, and
+\item[(2)] $\det\Omega_0\in N(K^\times)$; equivalently, $v_P(\det\Omega_0)$ is even for every self-reciprocal irreducible $P\in\F_2[D]\setminus\{D,D+1\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Invariance.} If $\Omega_0$ and $\Omega_0'$ are two nondegenerate cores, both are Gram matrices of the nondegenerate form induced by $h$ on $K^r/\mathrm{rad}(h)$, so $\Omega_0'=R\Omega_0R^\dagger$ for some $R\in\GL_\rho(K)$ and $\det\Omega_0'\in\det\Omega_0\cdot N(K^\times)$. Thus the class of $\det\Omega_0$ in $F^\times/N(K^\times)$ depends only on $\Omega$.
+
+\emph{Necessity.} If $R\Omega R^\dagger=\Omega_\std(c,r-2c)$, then $\rho=2c$ and $J^{\oplus c}$ is a nondegenerate core of $\Omega$, so $\det\Omega_0\in\det(J^{\oplus c})N(K^\times)=N(K^\times)$. The equivalent form of~(2) is Lemma~\ref{lem:norm} (note $\det\Omega_0\in F$ since $\Omega_0^\dagger=\Omega_0$).
+
+\emph{Sufficiency.} We show $\Omega_0\cong J^{\oplus c}$ by induction on $c$. The case $c=0$ is empty and $c=1$ is Lemma~\ref{lem:rank2}. If $c\ge2$, then $\rho\ge4$; Lemma~\ref{lem:ternary} gives an isotropic vector and Lemma~\ref{lem:split} gives $\Omega_0\cong J\oplus\Omega_1$ with $\Omega_1$ of size $2c-2$ and $\det\Omega_1\in N(K^\times)$, so $\Omega_1\cong J^{\oplus(c-1)}$ by induction. Finally, if $U\Omega U^\dagger=\Omega_0\oplus0$ and $S\Omega_0S^\dagger=J^{\oplus c}$, then $R=(S\oplus I_{r-\rho})U$ works.
+\end{proof}
+
+\begin{remark}[A finite algorithm]\label{rem:algorithm}
+The proof is constructive. Lemmas~\ref{lem:diag} and~\ref{lem:split} are explicit linear algebra over $K$, Lemma~\ref{lem:rank2} is explicit, and the proof of Lemma~\ref{lem:ternary} shows that a ternary form $\langle a_1,a_2,a_3\rangle$ with $a_i\in\F_2[t]$ of degree at most $e$ has a nonzero isotropic vector with $u_i,v_i\in\F_2[t]$ of degree at most $e$. One is found by a table lookup: tabulate $a_3N(x_3)$ for all $2^{2(e+1)}$ choices of $x_3$, then enumerate the $2^{4(e+1)}$ pairs $(x_1,x_2)$ and look up $a_1N(x_1)+a_2N(x_2)$, discarding the trivial zero; this takes $O(2^{4(e+1)})$ table operations and $O(2^{2(e+1)})$ memory. The method is exponential in $e$, and $e$ is the degree of the diagonal entries after the diagonalization of Lemma~\ref{lem:diag}, which can exceed the degrees of the entries of $\Omega$; we do not bound it in terms of the input. A polynomial-time version is an open question.
+\end{remark}
+
+\begin{corollary}[The standard-form reading fails without expansion]\label{cor:unexpanded}
+Without expansion, $\Omega$ need not be congruent to standard form in each of the following cases.
+\begin{enumerate}
+\item[(a)] Odd rank: $H=[1\mid D]$ gives $\Omega=[t]$, $\rho=1$. This is Wilde and Brun's own one-generator example~\cite[Sec.~5.1]{WildeBrun2010QIP}, where they already observe that it is not reducible and expand by~$2$.
+\item[(b)] Even rank, binary: $H=\begin{pmatrix}1&0&D&0\\0&1&0&D+D^2\end{pmatrix}$ gives $\Omega=\diag(t,\,t+t^2)$ of rank $2$, which is not congruent to $J$.
+\item[(c)] Quaternary, integer $c$: $H=[1,\;1+\omega D]$ has $G=1+D^{-1}+\omega(D+D^{-1})\neq0$, so Conjecture~\ref{conj:wb2} predicts $c=1$. Its imported code has
+\[
+\widetilde\Omega=\begin{pmatrix}t&1+D^{-1}\\1+D&t\end{pmatrix},
+\]
+\[
+\det\widetilde\Omega=D^{-2}(D+1)^2(D^2+D+1),
+\]
+which is not congruent to $J$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For a row $h=[z\mid x]$, $h\odot h=z\overline x+x\overline z$. We use $t=D^{-1}(D+1)^2$, $t^2=D^2+D^{-2}$ and $1+t=D^{-1}(D^2+D+1)$; the polynomial $P_3:=D^2+D+1$ is irreducible and self-reciprocal.
+
+(a) $\Omega=[1\cdot D^{-1}+D\cdot1]=[t]$ has rank $1$, and congruence preserves rank, while $\Omega_\std(c,1-2c)$ has even rank $2c$.
+
+(b) The rows are $[1,0\mid D,0]$ and $[0,1\mid0,D+D^2]$, so $\Omega_{11}=t$, $\Omega_{22}=(D^{-1}+D^{-2})+(D+D^2)=t+t^2$ and $\Omega_{12}=0$. Thus $\det\Omega=t^2(1+t)=D^{-3}(D+1)^4P_3$ with $v_{P_3}=1$, and Theorem~\ref{thm:criterion} (indeed already Lemma~\ref{lem:rank2}) excludes $\Omega\cong J$.
+
+(c) $G=1+(1+\omega D)(1+\hat\omega D^{-1})=1+D^{-1}+\omega(D+D^{-1})$. Here $\omega H=[\omega,\,D+\omega(1+D)]$ and $\hat\omega H=[\hat\omega,\,(1+D)+\omega]$, so the imported rows are $[0,D\mid1,1]$ and $[1,1+D\mid0,D]$, and their shifted symplectic products give the displayed $\widetilde\Omega$. Then $\det\widetilde\Omega=t^2+(1+D^{-1})(1+D)=t^2+t=D^{-2}(D+1)^2P_3$, so $v_{P_3}(\det\widetilde\Omega)=1$ and Theorem~\ref{thm:criterion} excludes $\widetilde\Omega\cong J$.
+\end{proof}
+
+Part~(c) shows that the standard-form reading of Conjecture~\ref{conj:wb2} fails at $l=1$ even when its prediction is an integer: by Lemma~\ref{lem:converse}(b), no receiver part with one ebit per frame makes these unexpanded generators commute. After expansion by~$\LminQuat$ the standard form is reached, as we show in the section on expansion factors, and the truncations of Theorem~\ref{thm:toeplitz} need $\rank G=1$ ebit per frame asymptotically.
+
+\begin{proposition}[The Sec.~7 example needs no expansion]\label{prop:wb-sec7}
+The two generators of~\cite[Sec.~7]{WildeBrun2010QIP}, obtained from the quaternary generator~\cite[Eq.~(18)]{WildeBrun2010QIP} $h(D)=[1+D,\;\hat\omega+D,\;1,\;D]$ as $\hat\omega h$ and $\omega h$ (the Pauli generators of~\cite[Eq.~(23)]{WildeBrun2010QIP}), have the check matrix
+\[
+[H_Z\mid H_X]=\left[\begin{matrix}1+D&D&1&D\\0&1&0&0\end{matrix}\;\middle|\;\begin{matrix}0&1&0&0\\1+D&1+D&1&D\end{matrix}\right]
+\]
+and shifted symplectic product matrix
+\[
+\Omega_{\mathrm{WB}}=\begin{pmatrix}t&D^{-1}\\D&t\end{pmatrix},\qquad\det\Omega_{\mathrm{WB}}=D^{-2}P_3^2=N(P_3).
+\]
+\begin{enumerate}
+\item[(a)] With the rational matrix
+\begin{equation}\label{eq:wb-sec7-R}
+R_{\mathrm{WB}}=\begin{pmatrix}D&1\\[2pt] \dfrac{D^2(D+1)}{P_3^2}&\dfrac{D^3}{P_3^2}\end{pmatrix},\qquad\det R_{\mathrm{WB}}=\frac{D^2}{P_3},
+\end{equation}
+$R_{\mathrm{WB}}\,\Omega_{\mathrm{WB}}\,R_{\mathrm{WB}}^\dagger=J$. So $\Omega_{\mathrm{WB}}$ is reducible at $l=1$ by the rational row operations allowed in~\cite[Sec.~2]{WildeBrun2010QIP}. The second row of $R_{\mathrm{WB}}$ is an infinite-impulse-response (infinite-depth) operation, as in step~3 of PSGSOP.
+\item[(b)] No Laurent-polynomial $R\in\GL_2(\F_2[D,D^{-1}])$ satisfies $R\,\Omega_{\mathrm{WB}}R^\dagger=J$. So the sentence of~\cite[Sec.~7]{WildeBrun2010QIP} is false for rational operations and true for Laurent-polynomial ones; the reading we adopt, by the steps of PSGSOP, is treated with that procedure in the next section.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:omega-def}, $\Omega_{ij}=\sum_k\big(z_{ik}\overline{x_{jk}}+x_{ik}\overline{z_{jk}}\big)$ for rows $[z_i\mid x_i]$. Only the second column contributes to $\Omega_{11}=D+D^{-1}=t$; next $\Omega_{22}=(1+D^{-1})+(1+D)=t$ and $\Omega_{12}=(1+D)(1+D^{-1})+D(1+D^{-1})+1+D\cdot D^{-1}+1=D^{-1}$. The same matrix follows from~\cite[Eq.~(18)]{WildeBrun2010QIP} through the import map of Section~\ref{sec:expanded} (Theorem~\ref{thm:quaternary}'s trace formula), which we also checked by computer. Next, $\det\Omega_{\mathrm{WB}}=t^2+1=D^{-2}(D^4+D^2+1)=D^{-2}P_3^2$, and $u:=P_3$ satisfies $u\overline u=D^{-2}P_3^2$.
+
+(a) Lemma~\ref{lem:rank2} with $a=t$, $b=D^{-1}$ gives $x=(D+P_3)/t=(D^2+1)/(D+D^{-1})=D$, $\lambda=aD/(tu)=D/P_3$, and $\overline u=D^{-2}P_3$, so~\eqref{eq:explicit-2x2} becomes~\eqref{eq:wb-sec7-R}: the second row is $D^2P_3^{-1}\big(\lambda D+1,\lambda\big)=\big(D^2(D^2+P_3)/P_3^2,\,D^3/P_3^2\big)$ and $D^2+P_3=D+1$. The identity $R_{\mathrm{WB}}\Omega_{\mathrm{WB}}R_{\mathrm{WB}}^\dagger=J$ holds by Lemma~\ref{lem:rank2}; after clearing denominators it is a polynomial identity, which we also checked by computer.
+
+(b) If $R$ is Laurent-polynomial and invertible, then $\det R=D^k$ is a unit and $N(\det R)=D^kD^{-k}=1$, so $\det(R\Omega_{\mathrm{WB}}R^\dagger)=\det\Omega_{\mathrm{WB}}=D^{-2}P_3^2\neq1=\det J$.
+\end{proof}
+
+\begin{remark}[Polynomial versus rational reduction]\label{rem:poly}
+The argument of Proposition~\ref{prop:wb-sec7}(b) is general: Laurent-polynomial congruence preserves $\det\Omega$ exactly, not only its norm class. Hence a nondegenerate $\Omega_l$ with $\det\Omega_l\neq1$ cannot be reduced to $J^{\oplus l\rho/2}$ by Laurent-polynomial operations. All explicit reductions in this paper are rational; their denominators have constant term~$1$, so the corresponding encoders are causal but have infinite impulse response.
+\end{remark}
+
+\section{All Admissible Expansion Factors}\label{sec:expansion}
+
+For an irreducible $P\in\F_2[D]\setminus\{D,D+1\}$ let $\ord P$ be the order of its roots in $\overline\F_2^\times$, i.e.\ the least $m$ with $P\mid D^m+1$ (an odd number $>1$), and let $\Phi_l(P)$ be the monic irreducible polynomial whose roots are the $l$-th powers of the roots of $P$; thus $\Phi_l(P)=D+1$ if and only if $\ord P\mid l$. For a $\sigma$-Hermitian $\Omega$ with nondegenerate core $\Omega_0$ let
+$\mathcal S(\Omega_0)$ be the set of self-reciprocal irreducible $P\neq D,D+1$ with $v_P(\det\Omega_0)$ odd;
+by the invariance step of Theorem~\ref{thm:criterion} and Lemma~\ref{lem:norm} it depends only on $\Omega$.
+
+\begin{lemma}[Odd multiplicity]\label{lem:two-adic}
+Let $P\neq D$ be irreducible, $l\ge1$, and $E=\F_2(\theta)$, $\theta^l=D$ (with $\Phi_l(D+1):=D+1$).
+\begin{enumerate}
+\item[(a)] $N_{E/K}\big(P(\theta)\big)=\Phi_l(P)^{\epsilon}$ with $\epsilon=\epsilon(l,P):=\deg P/\deg\Phi_l(P)$.
+\end{enumerate}
+If moreover $P\neq D+1$ is self-reciprocal with $m=\ord P$, then:
+\begin{enumerate}
+\item[(b)] If $m\mid l$ then $\Phi_l(P)=D+1$.
+\item[(c)] If $m\nmid l$, then $\Phi_l(P)$ differs from $D+1$, is self-reciprocal of order $m'=m/\gcd(l,m)>1$, and $\epsilon(l,P)=\ord_m(2)/\ord_{m'}(2)$ is odd.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Self-reciprocity is not used here. Write $l=2^sl_0$ with $l_0$ odd. Over $\overline\F_2$ the $K$-embeddings of $E$ send $\theta$ to $\zeta \theta$ with $\zeta^{l_0}=1$, each with inseparable multiplicity $2^s$, and $N_{E/K}$ is the product of the embeddings, each raised to the inseparable degree~\cite[Ch.~VI, \S5]{LangAlgebra}. Since $\prod_{\zeta^{l_0}=1}(\alpha+\zeta \theta)=\alpha^{l_0}+\theta^{l_0}$,
+\[
+N_{E/K}(P(\theta))=\prod_{P(\alpha)=0}\big(\alpha^{l_0}+\theta^{l_0}\big)^{2^s}=\prod_{P(\alpha)=0}\big(D+\alpha^l\big),
+\]
+and the multiset $\{\alpha^l\}$ covers each root of $\Phi_l(P)$ exactly $\epsilon$ times.
+
+(b) $m\mid l$ means $\alpha^l=1$.
+
+(c) Because $P$ is self-reciprocal, $\alpha^{-1}$ is a root, so $\alpha^{-1}=\alpha^{2^k}$ for some $k$, i.e.\ $-1\in\langle2\rangle\subset(\Z/m)^\times$. A cyclic group has at most one element of order $2$, so $2^{\ord_m(2)/2}\equiv-1$; let $k=\ord_m(2)/2$. The root $\alpha^l$ has order $m'>1$ and $(\alpha^l)^{2^k}=(\alpha^l)^{-1}$, so $\Phi_l(P)$ is self-reciprocal of order $m'$. Let $\delta=\ord_{m'}(2)=\deg\Phi_l(P)$; then $\delta\mid2k$. If $\delta\mid k$ then $2^k\equiv1$ and $2^k\equiv-1\pmod{m'}$, so $m'\mid2$, impossible. Hence $2k/\delta=\epsilon(l,P)$ is odd.
+\end{proof}
+
+\begin{theorem}[Admissible expansion factors]\label{thm:expansion}
+Let $\Omega\in\F_2[D,D^{-1}]^{r\times r}$ be $\sigma$-Hermitian of rank $\rho$ with nondegenerate core $\Omega_0$, and $l\ge1$. Then $\Omega_l$ is congruent over $K$ to $\Omega_\std(l\rho/2,\,lr-l\rho)$ if and only if
+\begin{enumerate}
+\item[(1)] $l\rho$ is even, and
+\item[(2)] for every self-reciprocal irreducible $Q\neq D,D+1$ the fiber $\{P\in\mathcal S(\Omega_0):\Phi_l(P)=Q\}$ has even cardinality.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Choose $U\in\GL_r(K)$ with $U\Omega U^\dagger=\Omega_0\oplus0$. By Theorem~\ref{thm:polyphase}(a), $\mu_l(U)\Omega_l\mu_l(U)^\dagger=\mu_l(\Omega_0\oplus0)$, which after a permutation of the basis is $\mu_l(\Omega_0)\oplus0$; so $\mu_l(\Omega_0)$ is a nondegenerate core of $\Omega_l$, of rank $l\rho$ and determinant $\Delta_l:=N_{E/K}(\det\Omega_0(\theta))$ by Theorem~\ref{thm:polyphase}(b),(c). By Theorem~\ref{thm:criterion} it remains to show that $v_Q(\Delta_l)\equiv|\{P\in\mathcal S(\Omega_0):\Phi_l(P)=Q\}|\pmod2$ for every self-reciprocal irreducible $Q\neq D,D+1$.
+
+Factor $\det\Omega_0=D^{k_0}(D+1)^{k_1}\prod_P P^{v_P}$. Since $\det\Omega_0\in F$, we have $v_P=v_{P^*}$ for all $P$. The norm $N_{E/K}$ is multiplicative, $N_{E/K}(\theta)=D$ and $N_{E/K}(\theta+1)=D+1$, and these contribute nothing at $Q$. For a pair $P\neq P^*$, $\Phi_l(P^*)=\Phi_l(P)^*$, so by Lemma~\ref{lem:two-adic}(a) $N_{E/K}(P(\theta)^{v_P}P^*(\theta)^{v_P})=(\Phi_l(P)\Phi_l(P)^*)^{\epsilon v_P}$, which has even valuation at every self-reciprocal $Q$: if $\Phi_l(P)=Q$ is self-reciprocal then also $\Phi_l(P)^*=Q$, and the pair contributes $Q^{2\epsilon v_P}$. A self-reciprocal $P$ with even $v_P$ contributes even valuations. Finally, $P\in\mathcal S(\Omega_0)$ contributes $\Phi_l(P)^{\epsilon v_P}$, which is a power of $D+1$ if $\ord P\mid l$ (Lemma~\ref{lem:two-adic}(b)), and otherwise has valuation $\epsilon v_P\equiv1\pmod2$ at $Q=\Phi_l(P)$ and $0$ elsewhere (Lemma~\ref{lem:two-adic}(c)). Summing gives the claim.
+\end{proof}
+
+\begin{corollary}[The quaternary example, expanded]\label{cor:quat-expanded}
+For $H=[1,1+\omega D]$, $\widetilde\Omega_l$ is congruent to standard form for $l=\LminQuat$ but not for $l\in\{1,2\}$; at $l=\LminQuat$ the code uses $\tfrac33=1$ ebit per original frame, as Conjecture~\ref{conj:wb2} predicts.
+\end{corollary}
+
+\begin{proof}
+By Corollary~\ref{cor:unexpanded}(c), $\mathcal S(\widetilde\Omega)=\{P_3\}$, $\rho=2$ and $\ord P_3=3$. For $l=1$ and $l=2$ the fiber over $Q=\Phi_l(P_3)=P_3$ is $\{P_3\}$ (for $l=2$ the squares of the roots of $P_3$ are its roots), which is odd, so Theorem~\ref{thm:expansion} excludes these $l$. For $l=3$, $3\rho=6$ is even and $\Phi_3(P_3)=D+1$, so all fibers over $Q\neq D+1$ are empty and $\widetilde\Omega_3\cong J^{\oplus3}$; this uses Theorem~\ref{thm:criterion} in rank~$6$, i.e.\ Lemma~\ref{lem:ternary}. The ebit count is Theorem~\ref{thm:polyphase}(d).
+\end{proof}
+
+\begin{corollary}[A finite expansion always exists]\label{cor:finite}
+Every Laurent-polynomial $\sigma$-Hermitian $\Omega$ (in particular that of every code) admits an $l$ with $\Omega_l$ congruent to standard form, using $\tfrac12\rank\Omega$ ebits per original frame, and
+\[
+l_{\min}\le l_{\mathrm{lcm}}:=\lcm\big(\{2:\rho\text{ odd}\}\cup\{\ord P:P\in\mathcal S(\Omega_0)\}\big)
+\]
+(with $\lcm\emptyset=1$), with equality if $|\mathcal S(\Omega_0)|\le1$. The least admissible $l$ is computable from the factorization of $\det\Omega_0$.
+\end{corollary}
+
+\begin{proof}
+At $l=l_{\mathrm{lcm}}$, $l\rho$ is even and $\Phi_l(P)=D+1$ for all $P\in\mathcal S(\Omega_0)$, so all fibers over $Q\neq D+1$ are empty. If $\mathcal S(\Omega_0)=\emptyset$, condition~(2) is void and $l_{\min}$ is $1$ or $2$ according to the parity of $\rho$. If $\mathcal S(\Omega_0)=\{P\}$, a fiber $\{P\}$ is odd, so~(2) forces $\ord P\mid l$; with~(1) this gives $l_{\mathrm{lcm}}\mid l$. The ebit count is Theorem~\ref{thm:polyphase}(d). Conditions~(1),(2) can be tested for $l=1,\dots,l_{\mathrm{lcm}}$ from $\mathcal S(\Omega_0)$ and the orders of its elements.
+\end{proof}
+
+The admissible factors above are for rational row operations. For finite-impulse-response operations the picture is much more restrictive.
+
+\begin{proposition}[Finite-impulse-response operations]\label{prop:fir}
+Let $\Omega\in\F_2[D,D^{-1}]^{r\times r}$ be $\sigma$-Hermitian and nondegenerate with $\det\Omega\neq1$. Then for no $l\ge1$ is there $R\in\GL_{lr}(\F_2[D,D^{-1}])$ with $R\,\Omega_lR^\dagger=\Omega_\std(lr/2,0)$. In particular this holds for every single generator $g=[1\mid p(D)]$ with $p\in\F_2[D]$ nonconstant, for $\Omega_{\mathrm{WB}}$ and for $\widetilde\Omega$ of Corollary~\ref{cor:unexpanded}(c).
+\end{proposition}
+
+\begin{proof}
+By Remark~\ref{rem:poly}, such an $R$ forces $\det\Omega_l=\det\Omega_\std(lr/2,0)=1$. By Theorem~\ref{thm:polyphase}(c), $\det\Omega_l=N_{E/K}(\det\Omega(\theta))$. Write $\det\Omega=D^ag$ with $a\in\Z$ and $g\in\F_2[D]$, $g(0)=1$. If $g=1$, then $D^a=\det\Omega$ is $\sigma$-invariant, so $a=0$ and $\det\Omega=1$, which is excluded. So $g$ has an irreducible factor $P\neq D$, and by Lemma~\ref{lem:two-adic}(a) $N_{E/K}(\det\Omega(\theta))=D^a\prod_PN_{E/K}(P(\theta))^{v_P(g)}$ with each $N_{E/K}(P(\theta))=\Phi_l(P)^{\epsilon}$ a polynomial of degree $\deg P\ge1$ and constant term $1$. Hence $\det\Omega_l$ is not a unit of $\F_2[D,D^{-1}]$, in particular not $1$. For $g=[1\mid p]$, $\det\Omega=p+\overline p$ is nonzero (as $p$ is nonconstant) and has zero constant term, so it is not $1$; $\det\Omega_{\mathrm{WB}}=D^{-2}P_3^2$ and $\det\widetilde\Omega=D^{-2}(D+1)^2P_3$.
+\end{proof}
+
+So for every code considered in this paper no frame expansion makes the given generators reducible by finite-depth row operations; the expansions of Wilde and Brun, like ours, rely on infinite-depth operations (step~3 of their procedure PSGSOP). An encoder may also replace the generators by a rational multiple that defines a code with the same rate and error-correcting properties~\cite[Sec.~2]{WildeBrun2010QIP}; whether such a replacement followed by a finite-depth encoder reaches the optimal ebit rate at $l_{\min}$ is Open Question~(2).
+
+For one generator $g=[1\mid p(D)]$ with $p\in\F_2[D]$ nonconstant we have $\Omega=[p+\overline p]$ and $\rho=1$. Since $\Omega$ is a Laurent polynomial, the phrase ``period of the inverse polynomial'' in Observation~\ref{conj:period} needs a normalization; ours is this. The polynomial $D^{\deg p}\Omega$ has constant term $1$, and we take the period of the power series $1/(D^{\deg p}\Omega)$, i.e.\ the order $\per(\Omega)$ of $D^{\deg p}\Omega$: the least $e\ge1$ with $D^{\deg p}\Omega\mid D^e+1$. For $(D+1)^k\prod_jP_j$ with $k\ge0$ and distinct irreducible $P_j\ne D,D+1$ it equals $\lcm(2^{\lceil\log_2k\rceil},\ord P_j)$, with the convention $2^{\lceil\log_2k\rceil}:=1$ for $k\le1$~\cite[Ths.~3.8 and~3.9]{LidlNiederreiter1997}.
+
+\begin{theorem}[The period is not the minimal factor in general]\label{thm:period}
+For the following single generators, $l_{\min}\neq\per(\Omega)$; so, under reading~(R1), Observation~\ref{conj:period} does not hold for them:
+\begin{enumerate}
+\item[(a)] $g=[1\mid D+D^3]$: $\Omega=t^3=D^{-3}(D+1)^6$, $\per(\Omega)=\PerThree$, $l_{\min}=\LminThree$.
+\item[(b)] $g=[1\mid D^3+D^4]$: $D^4\Omega=(D+1)^2(D^3+D+1)(D^3+D^2+1)$, $\per(\Omega)=\PerFour$, $l_{\min}=\LminFour$.
+\item[(c)] $g=[1\mid p]$ with $p=D+D^3+D^4+D^6+D^7+D^9+D^{10}+D^{11}$: $D^{11}\Omega=\Pi_{33}:=(D+1)^2P_1P_2$ with $P_1=D^{10}+D^7+D^5+D^3+1$ and $P_2=D^{10}+D^9+D^5+D+1$; $\per(\Omega)=l_{\mathrm{lcm}}=\PerColl$ and $l_{\min}=\LminColl$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $\rho=1$, $l_{\min}$ is the least even $l$ satisfying condition~(2) of Theorem~\ref{thm:expansion}.
+
+(a) $D^3+D^{-3}=t^3+t$, so $\Omega=t^3+t+t=t^3=D^{-3}(D+1)^6$. The order of $(D+1)^6$ is $\PerThree$, the least power of $2$ that is at least $6$. As $\mathcal S(\Omega)=\emptyset$, $l=2$ is admissible.
+
+(b) $D^4\Omega=1+D+D^7+D^8=(1+D)(1+D^7)=(D+1)^2(D^3+D+1)(D^3+D^2+1)$. The two cubics are reciprocal to each other and not self-reciprocal, so $\mathcal S(\Omega)=\emptyset$ and $l_{\min}=2$, while the order is $\lcm(2,7)=\PerFour$. Explicitly, by~\eqref{eq:omega-l-blocks},
+\[
+\Omega_2=\begin{pmatrix}D^2+D^{-2}&D+D^{-2}\\D^2+D^{-1}&D^2+D^{-2}\end{pmatrix},
+\]
+and with $P_7:=(D^7+1)/(D+1)$ the matrix
+\begin{equation}\label{eq:p14-R}
+R_{14}=\begin{pmatrix}\dfrac1{D+1}&1\\[4pt] \dfrac{D^4+D^2}{P_7}&\dfrac{D^4}{P_7}\end{pmatrix}
+\end{equation}
+satisfies $R_{14}\Omega_2R_{14}^\dagger=J$, a polynomial identity after clearing denominators (an instance of Lemma~\ref{lem:rank2}, also checked by computer).
+
+(c) A direct expansion gives $p+\overline p=D^{-11}\Pi_{33}$, with $\deg\Pi_{33}=\DegQ$. Multiplying out gives $P_1P_2\,(D^2+D+1)=D^{22}+D^{11}+1$, so $P_1P_2=\Phi_3(D^{11})/\Phi_3(D)$ is the cyclotomic polynomial $\Phi_{33}$ of degree $20$. Since $2^5\equiv-1\pmod{33}$, $\ord_{33}(2)=\OrdThirtyThree$, so every irreducible factor of $\Phi_{33}$ has degree $\OrdThirtyThree$~\cite[Th.~2.47]{LidlNiederreiter1997}. Hence $P_1$ and $P_2$ are irreducible of order $33$, and self-reciprocal because $\alpha^{-1}=\alpha^{2^5}$ is a conjugate of each root $\alpha$. Hence $\per(\Omega)=\lcm(2,33)=\PerColl$, $\mathcal S(\Omega)=\{P_1,P_2\}$ and $l_{\mathrm{lcm}}=\LlcmColl$. Let $\alpha$ be a root of $P_i$. For $l\in\{2,4\}$, $\alpha^l$ is a Frobenius conjugate of $\alpha$, so $\Phi_l(P_i)=P_i$ and the fibers $\{P_1\}$, $\{P_2\}$ are odd. For $l=6$, $\alpha^6$ has order $11$, and since $\ord_{11}(2)=10$, $\Phi_6(P_1)=\Phi_6(P_2)=1+D+\dots+D^{10}$, a fiber of size $2$; all other fibers are empty. Hence $l_{\min}=\LminColl$.
+\end{proof}
+
+
+\begin{table}[t]
+\centering
+\caption{Exact expansion factors. The column $\per$ is the period of Observation~\ref{conj:period} for $r=1$, i.e.\ the order of the polynomial $D^{\deg p}\Omega$ (our normalization, stated before Theorem~\ref{thm:period}). For $r=2$ (rows marked $^\dagger$, an extension: the period remark concerns one generator) it is the order of $D^k\det\Omega_0$ with $\Omega_0=\Omega$ and $k$ chosen to make $D^k\det\Omega$ a polynomial with constant term~$1$; this is our convention, since $\det\Omega_0$ is defined only up to norms; $l_{\mathrm{lcm}}$ is the bound of Corollary~\ref{cor:finite}; $l_{\min}$ is the least admissible $l$ (reading~(R1)); the last column is the $l$ at which PSGSOP stops (reading~(R2), with the fixed pivot rule); its entries are computed with our implementation (next proposition), except the period-$\PerThree$ entry, which is proved there. Bold: $l_{\min}\neq\per$ for one generator.}\label{tab:summary}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Code & $\rho$ & $\mathcal S(\Omega_0)$ & $\per$ & $l_{\mathrm{lcm}}$ & $l_{\min}$ & PSGSOP\\
+\midrule
+$g=[1\mid D]$ & $1$ & $\emptyset$ & $\PerOne$ & $\LlcmOne$ & $\LminOne$ & $\PsgOne$\\
+$g=[1\mid D+D^2]$ & $1$ & $\{P_3\}$ & $\PerTwo$ & $\LlcmTwo$ & $\LminTwo$ & $\PsgTwo$\\
+$g=[1\mid D+D^3]$ & $1$ & $\emptyset$ & $\PerThree$ & $\LlcmThree$ & $\mathbf{\LminThree}$ & $\PsgThree$\\
+$g=[1\mid D^3+D^4]$ & $1$ & $\emptyset$ & $\PerFour$ & $\LlcmFour$ & $\mathbf{\LminFour}$ & $\PsgFour$\\
+$\Pi_{33}$ code (Th.~\ref{thm:period}(c)) & $1$ & $\{P_1,P_2\}$ & $\PerColl$ & $\LlcmColl$ & $\mathbf{\LminColl}$ & $\PsgColl$\\
+Wilde--Brun Sec.~7$^\dagger$ & $2$ & $\emptyset$ & $\PerWB$ & $\LlcmWB$ & $\LminWB$ & $\PsgWB$\\
+Quaternary $H=[1,1+\omega D]^\dagger$ & $2$ & $\{P_3\}$ & $\PerQuat$ & $\LlcmQuat$ & $\LminQuat$ & $\PsgQuat$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[PSGSOP]\label{prop:greedy}
+Wilde and Brun's procedure~\cite[Sec.~5.2.2]{WildeBrun2010QIP} acts on the rows $h_i$ of the $l$-expanded check matrix through $h_{ij}:=h_i\odot h_j$, the entries of $\Omega_l$. Its steps are: (1)~``There is a generator $h_i(D)$ such that $(h_i\odot h_j)(D)=0$ for all $j$'': set it aside as an ancilla. (2)~``There are two generators $h_i(D)$ and $h_j(D)$ for which $(h_i\odot h_j)(D)=D^m$ for some integer $m$ and $(h_i\odot h_i)(D)=(h_j\odot h_j)(D)=0$'': normalize $h_{ij}$ to $1$, decouple the other rows by $h_k'=h_k+h_{kj}h_i+h_{ki}h_j$, and set the pair aside as an ebit. (3)~The same with $h_{ij}\neq0$ not a monomial: ``Multiply generator $h_j(D)$ by $1/(h_j\odot h_i)(D)$'' and proceed as in~(2). (4)~``None of these conditions hold'': ``expand the check matrix by the next factor $l:=l+1$ and repeat the above steps.'' We run it with steps in the order~1,~2,~3, pivots chosen by least index, and each new $l$ applied to the original generators.
+\begin{enumerate}
+\item[(1)] On $\Omega_{\mathrm{WB}}$ at $l=1$ and on the period-$\PerFour$ code at $l=2$ the procedure reaches step~4, although both are congruent to $J$ at these $l$ (Proposition~\ref{prop:wb-sec7} and~\eqref{eq:p14-R}).
+\item[(2)] Its decoupling step $h_k'=h_k+a_kh_1+b_kh_2$, with $h_{11}=h_{22}=0$, $h_{12}=1$, $a_k=h_{k2}$, $b_k=h_{k1}$, gives $h_k'\odot h_k'=h_{kk}+\Tr(a_k\overline{b_k})$, which can be nonzero when $h_{kk}=0$. For example, $H=[I_3\mid X]$ with $X=\left(\begin{smallmatrix}0&1&1\\0&0&0\\0&D&0\end{smallmatrix}\right)$ has $\Omega=X+X^\dagger$, so $\Omega_{12}=\Omega_{13}=1$, $\Omega_{23}=D^{-1}$ and zero diagonal; decoupling on $(h_1,h_2)$ gives $h_3'\odot h_3'=D+D^{-1}\neq0$.
+\item[(3)] On the period-$\PerThree$ code it stops at $l=\PsgThree=l_{\min}$.
+\item[(4)] (Computational, for this implementation.) On the period-$\PerFour$ code it stops at $l=\PsgFour$, and on the period-$\PerColl$ code at $l=\PsgColl$; the other PSGSOP entries of Table~\ref{tab:summary} are computed in the same way. With $\NPivotOrders$ random pivot orders tried at each $l$, no order succeeded at a smaller $l$ on any code of Table~\ref{tab:summary}. So under reading~(R2), and for this implementation, Observation~\ref{conj:period} holds for the period-$\PerFour$ code and does not hold for the period-$\PerThree$ and period-$\PerColl$ codes.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) In $\Omega_{\mathrm{WB}}$ both diagonal entries are $t\ne0$ and no row vanishes; in $\Omega_2$ of Theorem~\ref{thm:period}(b) both diagonal entries are $D^2+D^{-2}\neq0$. So none of steps~1--3 applies.
+
+(2) The rules $(fh_i)\odot h_j=fh_{ij}$, $h_i\odot(fh_j)=\overline f h_{ij}$ and $h_{ji}=\overline{h_{ij}}$ give $h_k'\odot h_k'=h_{kk}+3\big(a_k\overline{b_k}+\overline{a_k}b_k\big)$, the three copies coming from $h_k$ with $a_kh_1+b_kh_2$, from $a_kh_1+b_kh_2$ with $h_k$, and from $a_kh_1$ with $b_kh_2$ and back (using $h_{11}=h_{22}=0$, $h_{12}=h_{21}=1$, $h_{k1}=b_k$, $h_{k2}=a_k$). In characteristic~$2$ this is $h_{kk}+\Tr(a_k\overline{b_k})$. In the example, $Z=I_3$ gives $\Omega=X+X^\dagger$ by~\eqref{eq:omega-def}, and $b_3=\Omega_{31}=1$, $a_3=\Omega_{32}=D$.
+
+(3) At $l=1$ the period-$\PerThree$ code has $\Omega=[t^3]\ne0$, so step~4 applies. At $l=2$, $\Omega(\theta)=\theta^3+\theta+\theta^{-1}+\theta^{-3}$ has only odd powers of $\theta$, so by~\eqref{eq:omega-l-blocks} the diagonal blocks of $\Omega_2$ vanish and the off-diagonal entry is $\lfloor\theta^{-1}\Omega(\theta)\rfloor=D+1+D^{-1}+D^{-2}$, which is nonzero and not a monomial; step~3 finishes.
+
+(4) These values are exact computations over $\F_2(D)$ with the implementation described above, which is in the repository named in the data availability statement; they depend on how the loosely specified steps are made definite (pivot order, restart from the original generators, step priority).
+\end{proof}
+
+
+So PSGSOP can overshoot $l_{\min}$ by a large factor. The reduction of Lemmas~\ref{lem:rank2}--\ref{lem:split} uses isotropic vectors and needs no zero diagonal, so it reaches standard form at every admissible $l$, in particular at $l_{\min}$.
+
+We can now settle how to read the sentence of~\cite[Sec.~7]{WildeBrun2010QIP} that $\Omega_{\mathrm{WB}}$ ``is not reducible to the standard form by any row operations''. By Proposition~\ref{prop:wb-sec7}(a) it is false for rational operations. Read as a statement about the steps of PSGSOP, it holds: they are stuck at $l=1$ (Proposition~\ref{prop:greedy}(1)) and succeed at $l=2$ (Table~\ref{tab:summary}, computed with our implementation), which is what Wilde and Brun do in their Sec.~7. It also holds in the weaker reading by finite-impulse-response operations, but in that reading their expansion by $l=2$ does not help either (Proposition~\ref{prop:fir}).
+
+\section{Relation to Earlier Work}\label{sec:related}
+For codes of Calderbank--Shor--Steane (CSS) type, Wilde and Brun~\cite{WildeBrun2010CSS} proved via the Smith normal form that the rank of $H_1(D)H_2^\top(D^{-1})$ over $\F_2(D)$ is the necessary and sufficient number of ebits per frame. The block formula~\eqref{eq:block-formula} and this CSS convolutional formula are the cases in which the form is alternating or splits into a pair of transposed blocks; our analysis covers the general Hermitian case. Conjectures~\ref{conj:wb1} and~\ref{conj:wb2}, the convergence conjecture for PSGSOP and the period remark also appear, in the same words, in Wilde's thesis~\cite[Secs.~6.2, 6.5 and~6.6]{WildeThesis2008}, which is the most complete account of the theory; there the ``clear after expansion'' sentence is made conditional on PSGSOP reaching the standard form, and the period remark comes shortly after ``We have a conjecture for how to proceed with proving convergence.'' Encoder memory~\cite{WildeBrun2009}, resource trade-offs~\cite{WildeBrun2008Unified} and turbo-code applications~\cite{WildeHsiehBabar2014} are studied elsewhere; here we only count ebits and frame sizes. Algebraic methods for quantum codes have appeared in this journal, for example Clifford codes via projective representations~\cite{EidesenKribsNemec2026} and the injective norm of CSS codes~\cite{DartoisZemor2026}; we add the Hermitian-form structure of entanglement-assisted convolutional codes. Hermitian forms over quadratic extensions are classical: they are classified over number fields by Landherr~\cite{Landherr1935}, and Jacobson~\cite{Jacobson1940} reduced their equivalence to that of associated quadratic forms; see Scharlau~\cite{Scharlau1985}, Knus~\cite{Knus1991} and, for characteristic~$2$, Elman, Karpenko and Merkurjev~\cite{EKM2008}. Lemmas~\ref{lem:norm}, \ref{lem:diag} and~\ref{lem:split} are special cases of this theory, and Lemma~\ref{lem:ternary} is the Tsen--Lang $C_2$ property of $\F_2(t)$~\cite{Lang1952,Greenberg1969} proved via the Chevalley--Warning theorem~\cite{Chevalley1935,Warning1935}. Our contribution is their application to quantum convolutional codes, with explicit characteristic-$2$ proofs for the function field $\F_2(D)/\F_2(D+D^{-1})$ and the analysis of frame expansion. Csah\'ok, Kutas, Montessinos, and Z\'abr\'adi~\cite{CKMZ2022} give polynomial-time algorithms for nontrivial zeros of quaternary quadratic forms over $\F_{2^k}(t)$; they are relevant to making our reduction efficient (see the open questions at the end). In December 2026 we searched arXiv, Zenodo, GitHub, Crossref and the citing literature of~\cite{WildeBrun2008,WildeBrun2010QIP} on Semantic Scholar, and found no earlier resolution of Conjectures~\ref{conj:wb1} and~\ref{conj:wb2} or Observation~\ref{conj:period}; this search is not exhaustive.
+
+\section{Computational Checks}\label{sec:verification}
+
+All proofs are complete without computation. Every example, table entry and printed number was also checked in exact arithmetic over $\F_2(D)$ and $\F_4(D)$ by Python programs: the matrices $\Omega$, $\Omega_l$ and $\Omega_{\mathrm{WB}}$ (the last from the generators and from~\cite[Eq.~(18)]{WildeBrun2010QIP}), the congruences~\eqref{eq:wb-sec7-R} and~\eqref{eq:p14-R}, Lemma~\ref{lem:rank2} on random $2\times2$ Hermitian matrices, the search of Remark~\ref{rem:algorithm}, Theorems~\ref{thm:quaternary} and~\ref{thm:toeplitz} on random codes, Lemma~\ref{lem:two-adic}(c) for all relevant odd periods up to a bound, and PSGSOP as in Proposition~\ref{prop:greedy}; sample sizes and outcomes are given in the data availability statement. A Lean~4 file checks the cleared-denominator identities for~\eqref{eq:wb-sec7-R} and~\eqref{eq:p14-R}, the two $2\times2$ congruences in Theorem~\ref{thm:quaternary}, the arithmetic step of Lemma~\ref{lem:two-adic}(c), the valuation-parity step of the norm obstruction and the cancellation in Proposition~\ref{prop:greedy}(2); it does not formalize the theorems.
+
+\section{Open Questions}\label{sec:open}
+(1) Make the reduction of Theorem~\ref{thm:criterion} polynomial-time for $\rho\ge4$: a finite algorithm exists (Remark~\ref{rem:algorithm}), and the algorithms of~\cite{CKMZ2022} for $4$-variable quadratic forms over $\F_{2^k}(t)$ suggest a route for the $6$-variable form $\varphi$. (2) For finite-depth (FIR) encoding: Proposition~\ref{prop:fir} rules out Laurent-polynomial reduction of the given generators when $\Omega$ is nondegenerate with $\det\Omega\neq1$. Decide when it is possible otherwise, and whether replacing the generators by a rational multiple with the same rate~\cite[Sec.~2]{WildeBrun2010QIP} and then encoding with finite depth reaches the optimal ebit rate at $l_{\min}$; the least such frame size is at least $l_{\min}$. (3) Decide whether PSGSOP terminates for some fixed pivot rule, and how far it can overshoot $l_{\min}$.
+
+\section*{Data availability statement}
+{\sloppy
+The data that support the findings of this study are openly available. All programs used in Section~\ref{sec:verification}, including the PSGSOP implementation, and the Lean file are in release v1.2 of the repository \url{https://github.com/nathanorlandogowda/convolutional-entanglement-rank}, archived at Zenodo under the concept DOI \href{https://doi.org/10.5281/zenodo.25191106}{10.5281/zenodo.25191106}. Running them reproduces every computed number in the paper, including these sample sizes: $\NRandTwo$ random $2\times2$ Hermitian matrices ($\NRandTwoOk$ reduced to $J$ by Lemma~\ref{lem:rank2}, $\NRandTwoObs$ obstructed, $\NRandTwoSing$ singular, no failures); $\NLang$ ternary forms with $\deg a_i\le\LangMaxE$ in the search of Remark~\ref{rem:algorithm}; $\NRandQuat$ random quaternary codes for Theorem~\ref{thm:quaternary}; $\NRandToep$ random codes for Theorem~\ref{thm:toeplitz} with $L=2\nu+1,\dots,2\nu+\LSpan$ (largest deviations $\MaxDevOpen$ for open and $\MaxDevPer$ for periodic truncations); and, for Lemma~\ref{lem:two-adic}(c), all $\NSelfRecPeriods$ odd $m\le\MaxPeriodChecked$ with $-1\in\langle2\rangle$ and their $\NPeriodPairs$ divisors $m'>1$. This code was written with AI assistance; see the declaration of generative AI use.\par}
+
+\section*{Funding}
+This research received no external funding.
+
+\section*{Competing interests}
+The author declares no competing interests.
+
+\section*{Declaration of generative AI use}
+Generative AI systems contributed materially to this work. The author directed the work, read and checked every proof in the paper, reran all verification programs (\texttt{cc\_check.py}, \texttt{cc\_random.py}, \texttt{lang\_search.py}, \texttt{thm23\_check.py}, \texttt{psgsop.py}, and \texttt{paper\_numbers.py}, which regenerates every computed number printed in the paper from their outputs), and compiled the Lean file on 14 December 2026. That file, written before the Claude sessions of 17--18 December 2026, checks by evaluation only: sample products in $\F_2[D]$; the cleared-denominator identities and determinants behind~\eqref{eq:wb-sec7-R} and~\eqref{eq:p14-R}; the two $2\times2$ congruences over $\F_4$ in the proof of Theorem~\ref{thm:quaternary}; the integer arithmetic step of Lemma~\ref{lem:two-adic}(c); the valuation-parity step of the norm obstruction; and the characteristic-$2$ cancellation identity of Proposition~\ref{prop:greedy}(2). Results and proofs added after 14 December 2026 are proved in the text and their examples and numbers checked by the Python programs, not in Lean. The author takes full responsibility for the content. AI systems are not authors of this paper.
+
+The original research was done with Gemini Neon (Google) on 13--14 December 2026; no model version number and no access log are available for it, and the interface used was not recorded. Gemini Neon produced the results, the first proofs, the first Python and Lean verification code, and a first draft of all sections. On 17--18 December 2026, through Claude Code (Anthropic's agentic coding tool), Claude Opus~5.5 (model identifier \texttt{claude-opus-5-5}) audited the work and Claude Sonnet~5.5 (\texttt{claude-sonnet-5-5}) and Claude Opus~5.5 reviewed it. In detail, Claude Opus~5.5 audited every proof; stated and proved Lemma~\ref{lem:converse}; wrote the proofs of Lemmas~\ref{lem:diag}--\ref{lem:ternary}, the sufficiency part of Theorem~\ref{thm:criterion}, Remarks~\ref{rem:algorithm} and~\ref{rem:poly}, Proposition~\ref{prop:fir}, the derivation of~\eqref{eq:omega-l-blocks}, and the proofs of Corollary~\ref{cor:unexpanded}, Proposition~\ref{prop:wb-sec7}, Theorem~\ref{thm:period} and Proposition~\ref{prop:greedy}; corrected the proofs of Theorems~\ref{thm:quaternary} and~\ref{thm:toeplitz}; wrote the verification programs of Section~\ref{sec:verification}, including the PSGSOP implementation; searched the literature; and revised the text of all sections. Six review rounds, each by fresh sessions of Claude Opus~5.5 (proofs) and Claude Sonnet~5.5 (claims and citations; presentation), were answered in the text by Claude Opus~5.5; these reviewers are models of the same family that wrote and audited the text, not independent referees.
+
+\sloppy
+\begin{thebibliography}{99}
+
+\bibitem{BrunDevetakHsieh2006}
+Brun T A, Devetak I and Hsieh M-H 2006 Correcting quantum errors with entanglement \textit{Science} \textbf{314} 436--9 (doi:10.1126/science.1131563)
+
+\bibitem{HsiehDevetakBrun2007}
+Hsieh M-H, Devetak I and Brun T A 2007 General entanglement-assisted quantum error-correcting codes \textit{Phys. Rev.} A \textbf{76} 062313 (doi:10.1103/PhysRevA.76.062313)
+
+\bibitem{WildeBrun2008}
+Wilde M M and Brun T A 2008 Optimal entanglement formulas for entanglement-assisted quantum coding \textit{Phys. Rev.} A \textbf{77} 064302 (doi:10.1103/PhysRevA.77.064302)
+
+\bibitem{OllivierTillich2003}
+Ollivier H and Tillich J-P 2003 Description of a quantum convolutional code \textit{Phys. Rev. Lett.} \textbf{91} 177902 (doi:10.1103/PhysRevLett.91.177902)
+
+\bibitem{ForneyGrasslGuha2007}
+Forney G D Jr, Grassl M and Guha S 2007 Convolutional and tail-biting quantum error-correcting codes \textit{IEEE Trans. Inf. Theory} \textbf{53} 865--80 (doi:10.1109/TIT.2006.890698)
+
+\bibitem{WildeBrun2010QIP}
+Wilde M M and Brun T A 2010 Quantum convolutional coding with shared entanglement: general structure \textit{Quantum Inf. Process.} \textbf{9} 509--40 (doi:10.1007/s11128-010-0179-9); quotations, section and equation numbers follow arXiv:0807.3803v3
+
+\bibitem{WildeThesis2008}
+Wilde M M 2008 Quantum coding with entanglement \textit{PhD Thesis} University of Southern California (arXiv:0806.4214)
+
+\bibitem{PoulinTillichOllivier2009}
+Poulin D, Tillich J-P and Ollivier H 2009 Quantum serial turbo codes \textit{IEEE Trans. Inf. Theory} \textbf{55} 2776--98 (doi:10.1109/TIT.2009.2018339)
+
+\bibitem{HoushmandWilde2013}
+Houshmand M and Wilde M M 2013 Recursive quantum convolutional encoders are catastrophic: a simple proof \textit{IEEE Trans. Inf. Theory} \textbf{59} 6724--31 (doi:10.1109/TIT.2013.2272932)
+
+\bibitem{Wilde2009Shift}
+Wilde M M 2009 Quantum-shift-register circuits \textit{Phys. Rev.} A \textbf{79} 062325 (doi:10.1103/PhysRevA.79.062325)
+
+\bibitem{HoushmandHKWilde2012}
+Houshmand M, Hosseini-Khayat S and Wilde M M 2012 Minimal-memory requirements for pearl-necklace encoders of quantum convolutional codes \textit{IEEE Trans. Comput.} \textbf{61} 299--312 (doi:10.1109/TC.2010.226)
+
+\bibitem{WildeBrun2010CSS}
+Wilde M M and Brun T A 2010 Entanglement-assisted quantum convolutional coding \textit{Phys. Rev.} A \textbf{81} 042333 (doi:10.1103/PhysRevA.81.042333)
+
+\bibitem{WildeBrun2009}
+Wilde M M and Brun T A 2009 Extra shared entanglement reduces memory demand in quantum convolutional coding \textit{Phys. Rev.} A \textbf{79} 032313 (doi:10.1103/PhysRevA.79.032313)
+
+\bibitem{WildeBrun2008Unified}
+Wilde M M and Brun T A 2008 Unified quantum convolutional coding \textit{Proc. 2008 IEEE Int. Symp. Information Theory} pp 359--63 (doi:10.1109/ISIT.2008.4595008)
+
+\bibitem{WildeHsiehBabar2014}
+Wilde M M, Hsieh M-H and Babar Z 2014 Entanglement-assisted quantum turbo codes \textit{IEEE Trans. Inf. Theory} \textbf{60} 1203--22 (doi:10.1109/TIT.2013.2292052)
+
+\bibitem{EidesenKribsNemec2026}
+Eidesen J, Kribs D W and Nemec A 2026 Hybrid Clifford codes via operator algebra quantum error correction and projective representation theory \textit{J. Phys. A: Math. Theor.} \textbf{59} 455304 (doi:10.1088/1751-8121/aebd2a)
+
+\bibitem{DartoisZemor2026}
+Dartois S and Z\'emor G 2026 The injective norm of CSS quantum error-correcting codes \textit{J. Phys. A: Math. Theor.} \textbf{59} 405301 (doi:10.1088/1751-8121/aea941)
+
+\bibitem{Haah2013}
+Haah J 2013 Commuting Pauli Hamiltonians as maps between free modules \textit{Commun. Math. Phys.} \textbf{324} 351--99 (doi:10.1007/s00220-013-1810-2)
+
+\bibitem{Landherr1935}
+Landherr W 1935 \"Aquivalenz Hermitescher Formen \"uber einem beliebigen algebraischen Zahlk\"orper \textit{Abh. Math. Sem. Univ. Hamburg} \textbf{11} 245--8
+
+\bibitem{Jacobson1940}
+Jacobson N 1940 A note on hermitian forms \textit{Bull. Amer. Math. Soc.} \textbf{46} 264--8
+
+\bibitem{Scharlau1985}
+Scharlau W 1985 \textit{Quadratic and Hermitian Forms} (Grundlehren der mathematischen Wissenschaften vol 270) (Berlin: Springer)
+
+\bibitem{Knus1991}
+Knus M-A 1991 \textit{Quadratic and Hermitian Forms over Rings} (Grundlehren der mathematischen Wissenschaften vol 294) (Berlin: Springer) (doi:10.1007/978-3-642-75401-2)
+
+\bibitem{EKM2008}
+Elman R, Karpenko N and Merkurjev A 2008 \textit{The Algebraic and Geometric Theory of Quadratic Forms} (Colloquium Publications vol 56) (Providence, RI: American Mathematical Society) (doi:10.1090/coll/056)
+
+\bibitem{Lang1952}
+Lang S 1952 On quasi algebraic closure \textit{Ann. Math.} \textbf{55} 373--90
+
+\bibitem{Greenberg1969}
+Greenberg M J 1969 \textit{Lectures on Forms in Many Variables} (New York: W A Benjamin)
+
+\bibitem{Chevalley1935}
+Chevalley C 1935 D\'emonstration d'une hypoth\`ese de M. Artin \textit{Abh. Math. Sem. Univ. Hamburg} \textbf{11} 73--5
+
+\bibitem{Warning1935}
+Warning E 1935 Bemerkung zur vorstehenden Arbeit von Herrn Chevalley \textit{Abh. Math. Sem. Univ. Hamburg} \textbf{11} 76--83
+
+\bibitem{CKMZ2022}
+Csah\'ok T, Kutas P, Montessinos M and Z\'abr\'adi G 2022 Finding nontrivial zeros of quadratic forms over rational function fields of characteristic 2 (arXiv:2203.04068)
+
+\bibitem{KovacsSilverWilliams1999}
+Kovacs I, Silver D S and Williams S G 1999 Determinants of commuting-block matrices \textit{Amer. Math. Monthly} \textbf{10{}6} 950--2 (doi:10.1080/00029890.1999.12005145)
+
+\bibitem{LangAlgebra}
+Lang S 2002 \textit{Algebra} 3rd edn (Graduate Texts in Mathematics vol 211) (New York: Springer) (doi:10.1007/978-1-4613-0041-0)
+
+\bibitem{LidlNiederreiter1997}
+Lidl R and Niederreiter H 1997 \textit{Finite Fields} 2nd edn (Encyclopedia of Mathematics and its Applications vol 20) (Cambridge: Cambridge University Press)
+
+\end{thebibliography}
+
+\end{document}

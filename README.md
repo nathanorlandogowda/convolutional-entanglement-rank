@@ -1,3 +1,15 @@
+## Version 1.2 (18 December 2026): audited and revised
+
+**Minimal rational frame expansion for entanglement-assisted quantum convolutional codes and the Wilde-Brun ebit formulas**
+
+- `paper/` holds the revised manuscript (self-contained `.tex` and `.pdf`), the version submitted for peer review.
+- `paper/source/` holds the manuscript source, `numbers.tex` and the programs that recompute every computed number (run `python -I paper_numbers.py` from `paper/source/code`).
+- The revision followed an independent audit and six rounds of referee-style review; earlier files (`code/`, older text) are kept for reference.
+
+**Use of generative AI.** Use of generative AI: Gemini Neon (Google; product name shown in its interface, no version number available) was used on 13-14 December 2026 for the original research, the first proofs, a first Lean 4 formalization, first verification code and a first draft. Claude Opus 5.5 (Anthropic) was used on 17-18 December 2026 to audit every proof, correct errors, write the verification programs, search the literature and rewrite the manuscript; Claude Sonnet 5.5 (Anthropic) acted as an additional reviewer. The author directed the work, checked and reviewed the correctness of the results, and takes full responsibility for the content. AI tools are not authors.
+
+---
+
 # Hermitian Norm Obstructions and Optimal Entanglement Rates for Quantum Convolutional Codes
 
 Preprint and verification repository by Nathan Orlando Gowda (Universitas Padjadjaran), addressing the open entanglement-rate and expansion questions for entanglement-assisted quantum convolutional codes in Wilde and Brun (*Phys. Rev. A* **77**, 064302, 2008; *Quantum Inf. Process.* **9**, 509–540, 2010).
